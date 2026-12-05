@@ -1,0 +1,28 @@
+# 你自己的設定（網站網址、GA4 資源、商家檔案編號）：不進 git
+config.json
+config.*.json
+!config.example.json
+
+# 產出的資料與儀表板（含你的網站數字）：只留在本機
+out/
+
+# Search Console 手動匯出的生成式 AI 報表：只留在本機
+ai_exports/*.xlsx
+ai_exports/*.csv
+
+# 憑證、金鑰、token：絕不進 git（本專案預設存在 ~/.config/clinic-search-dashboard/，不在專案裡）
+client_secret*.json
+credentials*.json
+token*.json
+*.token
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Python 與作業系統雜項
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

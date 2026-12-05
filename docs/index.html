@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="把 Google Search Console、GA4、Google 商家檔案的數字，在你自己的電腦上整理成一份儀表板；產出的 HTML 是單一檔案、完全離線。">
+<title>診所搜尋成效儀表板</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #141413;
+  --muted: #5f5e59;
+  --panel: #f6f5f1;
+  --line: #dddbd3;
+  --accent: #1f5c8f;
+  --accent-soft: #e8f0f7;
+  --warn: #8a5a10;
+  --warn-soft: #fbf4e6;
+  --code-bg: #f1efe9;
+  --font: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1e1c;
+    --fg: #f0efea;
+    --muted: #a9a79f;
+    --panel: #2a2927;
+    --line: #3d3c38;
+    --accent: #8dbbe8;
+    --accent-soft: #23303c;
+    --warn: #e0b354;
+    --warn-soft: #332b1d;
+    --code-bg: #2f2e2b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1e1c;
+  --fg: #f0efea;
+  --muted: #a9a79f;
+  --panel: #2a2927;
+  --line: #3d3c38;
+  --accent: #8dbbe8;
+  --accent-soft: #23303c;
+  --warn: #e0b354;
+  --warn-soft: #332b1d;
+  --code-bg: #2f2e2b;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.75; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 48px 0 32px; border-bottom: 1px solid var(--line); }
+.kicker { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.3; font-weight: 700; letter-spacing: 0.01em; }
+.slug { margin: 4px 0 20px; font-family: var(--mono); font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+.lead { margin: 0 0 24px; font-size: 18px; max-width: 42em; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); text-decoration: none; font-size: 15px; line-height: 1.5; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+nav.toc { border-bottom: 1px solid var(--line); }
+nav.toc ul { list-style: none; margin: 0; padding: 12px 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
+section { padding: 40px 0 8px; }
+h2 { margin: 0 0 16px; font-size: clamp(22px, 4.5vw, 28px); line-height: 1.35; }
+h3 { margin: 28px 0 8px; font-size: 18px; line-height: 1.5; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 1.4em; }
+li { margin: 4px 0; }
+code { font-family: var(--mono); font-size: 0.9em; background: var(--code-bg); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+code.nw { white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.how { display: grid; gap: 24px; align-items: start; }
+.how > * { min-width: 0; }
+@media (min-width: 860px) { .how { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+figure { margin: 0; }
+figure svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+figcaption { margin-top: 8px; text-align: center; color: var(--muted); font-size: 14px; }
+.svg-box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.svg-opt { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.svg-region { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.svg-out { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+.svg-arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.svg-head { fill: var(--muted); }
+.svg-t { fill: var(--fg); font-family: var(--font); font-size: 13px; }
+.svg-b { fill: var(--fg); font-family: var(--font); font-size: 14px; font-weight: 700; }
+.svg-m { fill: var(--muted); font-family: var(--font); font-size: 12px; }
+.svg-c { fill: var(--fg); font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+.svg-r { fill: var(--accent); font-family: var(--font); font-size: 14px; font-weight: 700; }
+.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 14px 40px; margin: 0; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); text-align: center; line-height: 26px; font-size: 14px; font-weight: 700; }
+.steps b { display: block; }
+.tabs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); margin: 0 0 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h3 { margin: 0 0 4px; font-size: 16px; }
+.card p { margin: 0; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.limits { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: 0 10px 10px 0; padding: 16px 18px 6px; margin: 0 0 16px; }
+.limits h3 { margin-top: 0; }
+.limits ul { padding-left: 1.2em; }
+.limits li { overflow-wrap: anywhere; }
+.prompt { position: relative; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 16px; margin: 0 0 14px; }
+.prompt p { margin: 0 0 10px; font-size: 17px; overflow-wrap: anywhere; }
+.codebox { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 14px; }
+.codebox pre { margin: 0; padding: 14px 16px 6px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: 14px; line-height: 1.7; }
+.codebox pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.codebar { display: flex; justify-content: flex-end; padding: 0 10px 10px; }
+.copy { font: inherit; font-size: 14px; line-height: 1.4; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+details { margin: 0 0 14px; }
+summary { cursor: pointer; font-weight: 600; }
+details ol { margin-top: 8px; }
+.shots-note { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: 0 10px 10px 0; padding: 10px 16px; margin: 0 0 20px; }
+.shots figure { margin: 0 0 28px; }
+.shots a.shot { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #ffffff; }
+.shots img { display: block; width: 100%; height: auto; }
+.shots figcaption { text-align: left; color: var(--fg); font-size: 15px; margin-top: 10px; line-height: 1.7; }
+.shots figcaption b { display: inline; }
+.keybox { border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 16px 18px 8px; margin: 0 0 28px; }
+.keybox h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 10px; font-size: 19px; }
+.keybox h3 svg { flex: none; width: 24px; height: 24px; }
+.keybox ul { padding-left: 1.3em; }
+.keybox li { overflow-wrap: anywhere; }
+.keybox .say { font-weight: 700; font-size: 17px; border-top: 1px solid var(--accent); padding-top: 10px; margin: 6px 0 8px; }
+.ico-stroke { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+footer { margin-top: 40px; padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 15px; }
+footer p { margin: 0 0 8px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">開源專案・MIT 授權</p>
+    <h1>診所搜尋成效儀表板</h1>
+    <p class="slug">clinic-search-dashboard</p>
+    <p class="lead">把 Google Search Console、GA4、Google 商家檔案的數字，在你自己的電腦上整理成一份「這個月哪裡變了、該先做什麼」的儀表板；產出的 HTML 是單一檔案、完全離線。</p>
+    <div class="cta">
+      <a class="btn primary" href="#start">怎麼開始</a>
+      <a class="btn" href="https://github.com/med95Albert/clinic-search-dashboard">GitHub 原始碼</a>
+      <a class="btn" href="#limits">誠實限制</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="本頁段落">
+  <div class="wrap">
+    <ul>
+      <li><a href="#how">怎麼運作</a></li>
+      <li><a href="#tabs">能看到什麼</a></li>
+      <li><a href="#screens">實際畫面</a></li>
+      <li><a href="#benefits">好處</a></li>
+      <li><a href="#limits">誠實限制</a></li>
+      <li><a href="#start">怎麼開始</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<section id="how">
+  <div class="wrap">
+    <h2>這是什麼、怎麼運作</h2>
+    <p>這是一組在你自己電腦上執行的 Python 程式。它用 Google 的讀取 API 抓你網站的 Search Console、GA4 與（選用）Google 商家檔案資料，在本機算好，最後產生一份單一檔案、完全離線的 <code>dashboard.html</code>，用瀏覽器打開就能看。</p>
+    <div class="how">
+      <figure>
+        <svg viewBox="0 0 360 522" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="flow-title">資料流程示意圖</title>
+          <desc id="flow-desc">Google 的讀取 API（Search Console、GA4、選用的商家檔案）與手動匯出的生成式 AI 成效報表，進到你的電腦；build_data.py 抓數與計算，存成 out/dashboard_data_*.json；render.py 組成 out/dashboard.html，單一檔案、完全離線；最後用瀏覽器打開。</desc>
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0L10 5L0 10z" class="svg-head"/>
+            </marker>
+          </defs>
+          <rect x="6" y="6" width="206" height="78" rx="8" class="svg-box"/>
+          <text x="109" y="31" text-anchor="middle" class="svg-b">Google 讀取 API</text>
+          <text x="109" y="53" text-anchor="middle" class="svg-t">Search Console・GA4</text>
+          <text x="109" y="73" text-anchor="middle" class="svg-m">商家檔案（選用）</text>
+          <rect x="222" y="6" width="132" height="78" rx="8" class="svg-opt"/>
+          <text x="288" y="31" text-anchor="middle" class="svg-b">手動匯出（選用）</text>
+          <text x="288" y="53" text-anchor="middle" class="svg-t">生成式 AI</text>
+          <text x="288" y="73" text-anchor="middle" class="svg-t">成效報表 xlsx</text>
+          <rect x="2" y="104" width="356" height="332" rx="12" class="svg-region"/>
+          <text x="16" y="128" class="svg-r">你的電腦</text>
+          <text x="16" y="147" class="svg-m">不上傳到雲端</text>
+          <line x1="109" y1="84" x2="109" y2="160" class="svg-arrow" marker-end="url(#ah)"/>
+          <line x1="288" y1="84" x2="288" y2="160" class="svg-arrow" marker-end="url(#ah)"/>
+          <rect x="40" y="160" width="280" height="52" rx="8" class="svg-box"/>
+          <text x="180" y="182" text-anchor="middle" class="svg-c">build_data.py</text>
+          <text x="180" y="202" text-anchor="middle" class="svg-m">抓數、計算</text>
+          <line x1="180" y1="212" x2="180" y2="234" class="svg-arrow" marker-end="url(#ah)"/>
+          <rect x="40" y="234" width="280" height="40" rx="8" class="svg-box"/>
+          <text x="180" y="259" text-anchor="middle" class="svg-c">out/dashboard_data_*.json</text>
+          <line x1="180" y1="274" x2="180" y2="296" class="svg-arrow" marker-end="url(#ah)"/>
+          <rect x="40" y="296" width="280" height="52" rx="8" class="svg-box"/>
+          <text x="180" y="318" text-anchor="middle" class="svg-c">render.py</text>
+          <text x="180" y="338" text-anchor="middle" class="svg-m">組成單一 HTML 檔</text>
+          <line x1="180" y1="348" x2="180" y2="370" class="svg-arrow" marker-end="url(#ah)"/>
+          <rect x="40" y="370" width="280" height="52" rx="8" class="svg-out"/>
+          <text x="180" y="392" text-anchor="middle" class="svg-c">out/dashboard.html</text>
+          <text x="180" y="412" text-anchor="middle" class="svg-t">單一檔案、完全離線</text>
+          <line x1="180" y1="422" x2="180" y2="464" class="svg-arrow" marker-end="url(#ah)"/>
+          <rect x="40" y="464" width="280" height="52" rx="8" class="svg-box"/>
+          <text x="180" y="486" text-anchor="middle" class="svg-b">用瀏覽器打開</text>
+          <text x="180" y="506" text-anchor="middle" class="svg-m">不需要網路，六個分頁</text>
+        </svg>
+        <figcaption>示意圖：資料從 Google 的讀取 API 進到你的電腦，在本機算完，產出一個 HTML 檔。</figcaption>
+      </figure>
+      <ol class="steps">
+        <li><b>授權（第一次）</b><code>auth.py</code> 會開瀏覽器到 Google 的授權頁；你按同意後，Google 把授權碼送回 <code class="nw">http://127.0.0.1:隨機埠</code>（只在你這台電腦上），程式用 PKCE 換到 refresh token 並寫進 <code>~/.config/clinic-search-dashboard/credentials.json</code>。</li>
+        <li><b>抓數與計算</b><code class="nw">python3 build_data.py</code> 抓上個月（最近一個已結束的日曆月）與前一個月的資料，存進 <code>out/</code>（檔名 dashboard_data 開頭）。</li>
+        <li><b>組成單一 HTML</b><code class="nw">python3 render.py</code> 用 <code>out/</code> 裡最新的資料檔組成 dashboard.html（也在 <code>out/</code> 裡）；資料、頁面、畫圖用的程式全部內嵌在這一個檔案裡。</li>
+        <li><b>打開來看</b>用瀏覽器打開就能看，不需要網路；這個檔案打開時不會發出任何網路請求。</li>
+        <li><b>每月更新</b>每個月初重跑第 2、3 步，用一整行 <code>python3 build_data.py &amp;&amp; python3 render.py</code>（抓數失敗就不會用舊資料重做頁面）。想看 AI 搜尋分頁的數字，可以先從 Search Console 介面手動匯出「生成式 AI 成效報表」，放進 <code>ai_exports/</code>（可選）。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="tabs">
+  <div class="wrap">
+    <h2>能看到什麼（六個分頁）</h2>
+    <div class="tabs">
+      <div class="card"><h3>總覽</h3><p>這個月的一句話診斷（紅黃綠）、病人旅程四段（被看見 → 進站 → 投入 → 行動）的健檢燈號、本月優先做的前 5 件事。</p></div>
+      <div class="card"><h3>為什麼變了</h3><p>搜尋點擊變化拆解（瀑布圖）、漲最多與跌最多的頁、排名分布、機會矩陣、主題線、週／月趨勢與事件標註。</p></div>
+      <div class="card"><h3>行動清單</h3><p>各規則找到的問題合成一張清單，依「預估效益 ÷ 工夫」分成高、中、低、先不動，每項寫問題、證據、做法、需要的把關。</p></div>
+      <div class="card"><h3>在地（商家檔案）</h3><p>Google 商家檔案的曝光、網站點擊、電話、路線、發現關鍵字、評論彙總（只存數字，不存評論者與內文）。</p></div>
+      <div class="card"><h3>AI 搜尋</h3><p>Google AI 摘要與 AI 模式佔搜尋的比例（來自手動匯出的報表）、逐頁型態、排名前面但點閱率特別低的查詢（可能被版面吃掉點擊）、從 ChatGPT 等 AI 助理來的流量。</p></div>
+      <div class="card"><h3>明細</h3><p>現況指標、各資料來源的資料日期、月趨勢表、GA4 流量總覽、規則卡片原稿、警示、全部門檻。</p></div>
+    </div>
+    <p class="muted small">分析邏輯（每個數字怎麼算、為什麼這樣判斷）寫在 repo 的 <code>docs/方法論.md</code>。</p>
+  </div>
+</section>
+
+<section id="screens" class="shots">
+  <div class="wrap">
+    <h2>實際畫面（示範資料）</h2>
+    <p class="shots-note"><b>圖中數字是示範用的假資料（example.com、範例診所），和任何真實診所無關。</b>畫面是用 <code class="nw">python3 render.py --demo</code> 產生的示範儀表板，淺色主題、寬 1280，只截每個分頁的上半部；點圖可以看原尺寸。</p>
+    <figure>
+      <a class="shot" href="img/demo-summary.webp"><img src="img/demo-summary.webp" width="1280" height="900" loading="lazy" decoding="async" alt="示範儀表板「總覽」分頁的上半部：頁首有「這個月一句話」、切換網站的選單與六個分頁標籤，下面是「這個月的診斷」卡片，標著「要處理」或「留意」，每張寫一句判斷和「去看」的連結。"></a>
+      <figcaption><b>總覽</b>：頁首是「這個月一句話」；下面「這個月的診斷」由固定規則從數字判斷，依嚴重程度排序（紅＝要處理、黃＝留意）。</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="img/demo-why.webp"><img src="img/demo-why.webp" width="1280" height="900" loading="lazy" decoding="async" alt="示範儀表板「為什麼變了」分頁的上半部：搜尋點擊變化拆解的橫條圖，最上面一條是前一個月的日均搜尋點擊，中間各列是品牌字、季節性頁、有備註的頁、其餘下跌與上漲的頁、新出現的頁，最下面一條是上個月；下方開始列出漲最多與跌最多的頁。"></a>
+      <figcaption><b>為什麼變了</b>：搜尋點擊變化拆解（瀑布圖）把前一個月到上個月的日均點擊差，拆成品牌字、季節性頁、其餘漲跌的頁等幾列；下面接著是漲最多與跌最多的頁。</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="img/demo-actions.webp"><img src="img/demo-actions.webp" width="1280" height="900" loading="lazy" decoding="async" alt="示範儀表板「行動清單」分頁的上半部：「高優先」底下的行動卡片，每張寫問題、具體做法、預估每月效益、工夫、需要的把關與算法。"></a>
+      <figcaption><b>行動清單</b>：每一項寫問題、具體做法、預估每月效益、工夫與需要的把關；預估效益是粗估，只用來排順序。</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="img/demo-local.webp"><img src="img/demo-local.webp" width="1280" height="900" loading="lazy" decoding="async" alt="示範儀表板「在地（商家檔案）」分頁的上半部：商家檔案的健檢燈號卡片（曝光合計、網站點擊、撥打電話、規劃路線、互動率），上個月對前一個月的數字卡，以及每月曝光合計的折線圖開頭。"></a>
+      <figcaption><b>在地（商家檔案）</b>：商家檔案的曝光、網站點擊、電話、路線；健檢燈號同時列出和前一個月、去年同月比的變化。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="benefits">
+  <div class="wrap">
+    <h2>好處</h2>
+    <div class="grid">
+      <div class="card"><h3>資料在自己的電腦上算</h3><p>程式只呼叫 Google 的讀取 API，資料寫在專案的 <code>out/</code>，沒有任何上傳到雲端的步驟。</p></div>
+      <div class="card"><h3>專案裡沒有資料，也沒有金鑰</h3><p>repo 不含資料檔、匯出檔或產出的儀表板。OAuth 憑證存在你電腦的 <code>~/.config/clinic-search-dashboard/</code>（macOS／Linux 上資料夾權限 700、檔案 600；Windows 沒有這種權限設定，<code>auth.py --check</code> 會標成「未驗證」並列出用 <code>icacls</code> 自己確認的步驟）；目標位置在專案資料夾或任何 git 工作樹裡面時，<code>auth.py</code> 會拒絕寫入。程式不會把 token 或 secret 印出來。</p></div>
+      <div class="card"><h3>只用讀取 API</h3><p><code>csd_api.py</code> 有一份白名單，只放行讀取用的網址與方法，其他一律拒絕；程式碼裡沒有回覆評論、發貼文、修改商家資料或改網站內容的功能。</p></div>
+      <div class="card"><h3>一個檔案，離線打開</h3><p><code>dashboard.html</code> 打開時不會發出任何網路請求，檔案裡還有 Content-Security-Policy。可以直接傳給別人，對方用瀏覽器打開就能看（傳之前請先看<a href="#share">分享前要想清楚的事</a>）。</p></div>
+      <div class="card"><h3>不用安裝套件</h3><p>需要 Python 3.9 以上，只用標準函式庫。</p></div>
+      <div class="card"><h3>先做什麼有順序</h3><p>各規則找到的問題合成一張行動清單，依「預估效益 ÷ 工夫」分成高、中、低、先不動；每項寫問題、證據、做法、需要的把關。</p></div>
+      <div class="card"><h3>用你自己網站當標準</h3><p>「期望點閱率」用你自己網站在查詢期間（預設最近三個完整月）依排名算出的實際點閱率，不用業界平均。</p></div>
+      <div class="card"><h3>不硬湊數字</h3><p>點擊變化拆解最後有一列「無法歸到頁的差額」，照實列出，不硬湊；資料來源還沒開始記錄的月份是空值，不是 0。</p></div>
+      <div class="card"><h3>考慮季節性</h3><p>健檢燈號月對月轉紅或黃、但和去年同月比沒有退步時，會註明「可能是季節性」並降一級。在 <code>config.json</code> 備註某頁「季節性」「觀察中」，行動清單會把它排到「先不動」（曝光歸零、曝光轉到其他網址這兩種要先查的除外）。</p></div>
+      <div class="card"><h3>門檻與稱呼可以自己改</h3><p>所有門檻都在 <code>config.json</code>，不用改程式。「病人」「診所」這些稱呼可以在 <code>labels</code> 改成「顧客」「店」，店家也能用。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>誠實限制</h2>
+    <p>用之前請先讀完這一段。「安全與隱私」與「已知限制」兩段照 README 原文列出。</p>
+
+    <div class="limits">
+      <h3>開始前要知道的</h3>
+      <ul>
+        <li>每站都要有 Search Console 與 GA4（<code>build_data.py</code> 兩個都會抓；缺一個這站就跑不起來）。</li>
+        <li>同一個網域底下有好幾站（例如 www 官網和 blog 部落格）時，每站要用各自的<b>網址前置字元資源</b>，不能共用、也不能用涵蓋其他站的網域資源（<code>sc-domain:</code>）；搜尋數字是整個資源一起算的，共用會讓分站數字混在一起（<code>build_data.py</code> 碰到會停下來說明）。只有一站、<b>而且這個網域底下沒有其他有流量的主機</b>（例如沒有 blog 之類的子網域）時，才可以用網域資源；否則一律用這一站自己的網址前置字元資源。網域資源（<code>sc-domain:</code>）會把父網域底下所有主機的搜尋數字一起算進來，GA4 卻只算 <code>ga4_host</code> 這個主機，同一張旅程圖的搜尋段和網站段會來自不同範圍。</li>
+        <li>商家檔案的 API 要先向 Google 申請使用權限：Google 的「Prerequisites」說明頁寫的是用「GBP API contact form」選「Application for Basic API Access」申請；配額顯示 0 QPM 代表還沒核准。申請條件包含商家檔案已驗證並經營 60 天以上、有網站。沒申請到也沒關係，<code>config.json</code> 把 <code>gbp</code> 設成 <code>false</code>，其他分頁照常。</li>
+        <li>OAuth 同意畫面停在「測試」狀態時，Google 發的 refresh token 7 天後就失效，到時要重新授權；想避免可以發布成「正式版」（In production）。不論測試或正式版，授權時都可能看到「Google 尚未驗證這個應用程式」的警告（因為沒有經過 Google 審查），自己使用可以按「進階」繼續。</li>
+        <li>生成式 AI 成效報表只能在介面手動匯出，沒有 API。程式讀的是介面語言設為繁體中文時匯出的工作表名稱（「圖表」「網頁」），而且只收「搜尋」的生成式 AI 報表（檔名有 <code>Performance-on-Search-Generative-AI</code>）；一般搜尋成效報表、Discover 的生成式 AI 報表會被略過並提醒。</li>
+        <li>想每月自動跑，要用作業系統內建的排程執行 <code>python3 build_data.py &amp;&amp; python3 render.py</code> 這一整行；電腦要開著，憑證也要還有效。macOS 上若專案放在「桌面」「文件」「下載」這類受保護的資料夾，排程可能讀不到檔案，需要給執行排程的程式「完整磁碟取用權限」，或把專案移到這些資料夾以外。</li>
+      </ul>
+    </div>
+
+    <div class="limits">
+      <h3>安全與隱私</h3>
+      <ul>
+        <li><b>Google 商家檔案的權限照實說：</b>Search Console 用 <code>webmasters.readonly</code>、GA4 用 <code>analytics.readonly</code>，都是唯讀；Google 商家檔案的 API 只有 <code>https://www.googleapis.com/auth/business.manage</code> 這一個 scope，它本身允許寫入（Google 沒有提供唯讀版）。本專案的程式碼不呼叫任何寫入端點，但授權時你給出的權限範圍確實包含寫入。不需要商家檔案的話，授權時加 <code class="nw">--no-gbp</code>，就不會要這個權限。</li>
+        <li><b>資料不離開你的電腦。</b>程式只呼叫 Google 的讀取 API，資料寫在專案的 <code>out/</code>；沒有任何上傳到雲端的步驟。另外，每次 <code>build_data.py</code> 會讀一次 Search Console API 的公開規格文件（不帶任何憑證），用來偵測 Google 有沒有開放新的資料類型；不想連這個網址可以在 <code>config.json</code> 把 <code>api_watch.enabled</code> 設成 <code>false</code>。</li>
+        <li><b>讓 AI 助理代跑指令時要知道的事：</b>資料不會被上傳到任何雲端儲存或服務；但如果你讓雲端 AI 助理（Claude Code、Codex 之類）代跑指令，指令印在畫面上的內容會進入那個 AI 的對話。所以本程式預設不在畫面上印數字：<code>build_data.py</code> 在終端機只印進度、不含數字的警告與產出檔路徑，流量與轉換數字只寫進 <code>out/</code> 裡的執行紀錄；驗收模式只說通過、不通過或「逐頁無法核對」，對帳數字寫進 <code>out/</code> 裡的 check 檔；停下來時只印是哪個服務、HTTP 狀態碼與處理建議，請求網址、資源與地點編號、Google 的回應內文寫進 <code>out/</code> 裡的錯誤紀錄（error_log 開頭）；要在畫面上看細節才加 <code class="nw">--verbose</code>。<code class="nw">auth.py --list</code> 會列出你的資源與商家地點清單，建議你自己在終端機執行。</li>
+        <li><b>絕不能 commit 的檔案</b>（<code>.gitignore</code> 已經擋住）：<code>config.json</code>（你的網站、GA4、商家檔案編號）、<code>out/</code>（抓下來的資料與產出的儀表板）、<code>ai_exports/*.xlsx</code>（手動匯出的報表）、<code>client_secret*.json</code>、<code>credentials*.json</code>、<code>token*.json</code>、<code>.env</code>。</li>
+      </ul>
+    </div>
+
+    <div class="limits" id="share">
+      <h3>把 dashboard.html 分享給別人</h3>
+      <p>可以直接把 <code>out/</code> 裡的 dashboard.html 傳給別人（例如合作的醫師），對方用瀏覽器打開就能看，不需要網路。傳出去之前請先想清楚：</p>
+      <ul>
+        <li>檔案裡有這次抓到的全部數字：搜尋點擊與曝光、<b>搜尋查詢字詞</b>（大家在 Google 打了什麼字）、頁面路徑與標題、GA4 流量、商家檔案成效與發現關鍵字、評論的彙總數字（不含評論者與內文），以及你在 <code>config.json</code> 寫的備註與決議文字。</li>
+        <li>檔案離開這台電腦以後就不受你控制，可能被轉傳。請自行判斷給誰。</li>
+      </ul>
+    </div>
+
+    <div class="limits">
+      <h3>已知限制</h3>
+      <ul>
+        <li>GA4 的工作階段是估算值，同一個月按管道、裝置或到達頁拆開再加總，和不拆的總數會差 1～4%。</li>
+        <li>Google 商家檔案的每日資料約延遲 2～4 天才發布；發現關鍵字是月資料，約延遲一個月；曝光太少的關鍵字 Google 只給「少於 15」。</li>
+        <li>Search Console 的日期是太平洋時間，最後 2～3 天是初步數字；查詢層的資料不含 Google 為保護隱私沒有列出的查詢，所以查詢層的合計比整站少。</li>
+        <li>去年同月比要那個資料來源在去年同月已經有完整一個月的資料才會算；Search Console 只保留約 16 個月。</li>
+        <li>行動清單的「預估每月效益」是粗估（用本站同排名的點閱率、全站轉換率等推算），只用來排順序，不是承諾的成效。</li>
+        <li>生成式 AI 成效報表只能手動匯出，只算 Google 搜尋的 AI 摘要與 AI 模式，沒有查詢字詞，也不能和整體成效相加。</li>
+        <li>「主要轉換事件」靠 GA4 的事件（預設是加強型評估的外連點擊 <code>click</code> 加連結網域）；GA4 沒記錄到的點擊算不到。</li>
+        <li>姊妹站的導流（例如部落格把人帶到官網）只能看到總數，記不到是從哪一頁帶過去的，所以這類建議不估逐頁效益。</li>
+        <li>Google 的品牌字分類（brandedClassification）較晚才有資料；更早的月份品牌與非品牌拆分留空。</li>
+        <li>小網站沒達到 Google 品牌分類的門檻時，Google 不回傳品牌分類資料，品牌與非品牌拆分整段留空（顯示「—」）；主要轉換事件從沒被 GA4 記錄過（例如新設的預約事件）時，轉換點擊顯示為無法量測（「—」），不是 0。這兩種情況其他指標照常產出。</li>
+        <li>Google 商家檔案 API 需要另外申請使用權限，而且只有允許寫入的 <code>business.manage</code> scope（見上面「安全與隱私」）。</li>
+        <li>建議文字是固定規則產生的方向，不是改寫內文；任何改動都要人工確認，醫療內容要先查證。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>怎麼開始</h2>
+
+    <div class="keybox" role="note" aria-labelledby="keybox-title">
+      <h3 id="keybox-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2" class="ico-stroke"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" class="ico-stroke"/><path d="M12 14.5v3" class="ico-stroke"/></svg>金鑰只留在你的電腦</h3>
+      <ul>
+        <li>授權在你自己的瀏覽器完成：你在 Google 的授權頁按同意後，Google 把授權碼送回你這台電腦的 127.0.0.1（<code class="nw">http://127.0.0.1:隨機埠</code>）。</li>
+        <li>程式沒有任何「貼上金鑰」的輸入欄位，只吃檔案路徑：授權時給的是 client secret 檔的路徑（<code>--client-secret &lt;檔案路徑&gt;</code>）。</li>
+        <li>憑證存在你電腦的 <code>~/.config/clinic-search-dashboard/</code>；目標位置在專案資料夾或任何 git 工作樹裡面時，<code>auth.py</code> 會拒絕寫入。程式不會把 token 或 secret 印出來，錯誤訊息也會先遮蔽。</li>
+        <li>AGENTS.md 規定 AI 不得要求你把金鑰、密碼、token、client secret 貼進對話；需要憑證的步驟一律由你在自己的瀏覽器與檔案系統完成。</li>
+      </ul>
+      <p class="say">任何人或 AI 要你把金鑰貼進對話窗，都不要照做。</p>
+    </div>
+
+    <h3>一句話交給你的 AI</h3>
+    <div class="prompt">
+      <p id="ai-prompt">請讀 https://github.com/med95Albert/clinic-search-dashboard 的 AGENTS.md，一步步幫我建立我的診所（或店家）搜尋儀表板。</p>
+      <button type="button" class="copy" data-copy="ai-prompt">複製這句</button>
+    </div>
+    <p>AGENTS.md 是寫給 AI（Claude Code、Codex 之類）看的建置指南：每一步要問你什麼、哪些事要你親手做（例如在 Google 的授權頁按同意）、哪些指令 AI 可以代跑、怎麼確認做完了。自己動手的人也可以照著做。</p>
+    <details>
+      <summary>AGENTS.md 的九個階段</summary>
+      <ol>
+        <li>環境檢查</li>
+        <li>先用示範資料看成品</li>
+        <li>盤點你有哪些資料來源</li>
+        <li>Google Cloud 專案、啟用 API、建桌面版 OAuth client</li>
+        <li>授權與 <code class="nw">--check</code></li>
+        <li>填 <code>config.json</code></li>
+        <li>第一次 build＋render、看懂輸出的警告</li>
+        <li>調門檻</li>
+        <li>每月更新（可選排程）</li>
+      </ol>
+    </details>
+
+    <h3>快速體驗（不需要任何憑證）</h3>
+    <p>需要 Python 3.9 以上（只用標準函式庫，不用安裝任何套件）。</p>
+    <div class="codebox">
+      <pre><code id="quick-cmd">git clone https://github.com/med95Albert/clinic-search-dashboard.git
+cd clinic-search-dashboard
+python3 render.py --demo</code></pre>
+      <div class="codebar"><button type="button" class="copy" data-copy="quick-cmd">複製指令</button></div>
+    </div>
+    <p>會在 <code>out/demo/</code> 產生示範資料，並在 <code>out/</code> 裡組成 demo_dashboard.html，用瀏覽器打開（雙擊）就能看到六個分頁。示範資料是用固定亂數種子造的假世界（<code>www.example.com</code>、<code>blog.example.com</code>），和任何真實診所無關；它走的是和正式資料完全相同的計算流程，設定檔就是 <code>config.example.json</code>。</p>
+    <p>想確認這份專案在你的電腦上沒問題，可以跑離線自我測試（不連網、不需要憑證）：</p>
+    <div class="codebox">
+      <pre><code id="selftest-cmd">bash selftest.sh</code></pre>
+      <div class="codebar"><button type="button" class="copy" data-copy="selftest-cmd">複製指令</button></div>
+    </div>
+    <p>Windows 請在 Git Bash 裡跑；它會自己找 <code>python3</code>、<code>python</code> 或 <code>py</code>。授權權限那一項在 Windows 上驗的是「<code>auth.py --check</code> 標成未驗證、不算通過」，不是 700／600。</p>
+
+    <h3>自己動手的話：正式設定四步</h3>
+    <ol>
+      <li><b>在 Google Cloud 建自己的 OAuth client</b>：啟用需要的 API，應用程式類型選「電腦版應用程式」（Desktop app），下載 client secret JSON。不要放進這個專案資料夾。</li>
+      <li><b>授權</b>：<code>python3 auth.py --client-secret &lt;client secret 檔路徑&gt;</code>（不用商家檔案就加 <code class="nw">--no-gbp</code>）；檢查用 <code class="nw">python3 auth.py --check</code>（不連網、不印任何內容）。</li>
+      <li><b>填設定檔</b>：<code>cp config.example.json config.json</code>，每個欄位的說明寫在旁邊以 <code>_</code> 開頭的鍵裡；設定檔還是範例值時，<code>build_data.py</code> 會停下來逐一列出位置。</li>
+      <li><b>抓數與產生儀表板</b>：<code>python3 build_data.py &amp;&amp; python3 render.py</code>（抓數成功才會產生新的頁面；排程也用這一整行）。</li>
+    </ol>
+    <p>每一步的細節、門檻怎麼調、每月更新與常見錯誤，寫在 repo 的 README 與 AGENTS.md。</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>原始碼與完整文件：<a href="https://github.com/med95Albert/clinic-search-dashboard">github.com/med95Albert/clinic-search-dashboard</a></p>
+    <p class="muted">授權：MIT。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function selectNode(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  var buttons = document.querySelectorAll("button[data-copy]");
+  Array.prototype.forEach.call(buttons, function (btn) {
+    var label = btn.textContent;
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      if (!el) return;
+      var text = el.textContent;
+      function show(msg) {
+        btn.textContent = msg;
+        setTimeout(function () { btn.textContent = label; }, 1800);
+      }
+      function fallback() {
+        selectNode(el);
+        show("已選取，請手動複製");
+      }
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { show("已複製"); }, fallback);
+        } else {
+          fallback();
+        }
+      } catch (e) {
+        fallback();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

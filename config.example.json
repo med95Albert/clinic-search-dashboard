@@ -1,0 +1,367 @@
+{
+  "_說明": "設定檔範本。複製成 config.json（不會進 git）再改成你自己的網站。所有以 _ 開頭的鍵都是說明，程式不讀。門檻改這裡，不要改 build_data.py；改完重跑 build_data.py 與 render.py 就生效。這份範本裡的網址、編號、站名全部是假的（example.com、範例診所），python3 render.py --demo 的示範資料也是用這份設定跑出來的。",
+
+  "conversion": {
+    "_說明": "主要轉換事件：你最希望訪客做的那一個動作（例如點 LINE 加好友、點線上掛號）。用 GA4 的事件名稱＋連結網域認定。name＝入口名稱、label＝指標名稱、description＝健檢與現況指標的完整說明。link_domain_regex 空字串＝這個事件全部都算；exclude_link_url_contains＝連結網址含這段文字的不算（空字串＝不排除）。預設用 GA4 加強型評估內建的 click（外連點擊）事件。",
+    "name": "LINE",
+    "label": "LINE 點擊",
+    "description": "導向診所官方 LINE 的點擊",
+    "ga4_event_name": "click",
+    "link_domain_regex": "line\\.me|lin\\.ee",
+    "exclude_link_url_contains": "today.line.me"
+  },
+
+  "labels": {
+    "customer": "病人",
+    "business": "診所",
+    "decision_hint": "就醫判斷資訊",
+    "decision_example": "什麼情況該看醫師",
+    "timing_hint": "就醫時機",
+    "_說明": "頁面與建議文字裡的稱呼。customer＝你的對象（病人、顧客、學員…）、business＝你自己（診所、店、工作室…）；decision_hint／decision_example／timing_hint 是「提高點閱」「提高曝光」建議裡要補的下一步判斷資訊。店家可改成例如：顧客、店、購買前要知道的重點、什麼情況適合來店、適合的時機。"
+  },
+
+  "periods": {
+    "lag_days": 3,
+    "query_months": 3,
+    "trend_weeks": 26,
+    "history_start": "2025-10-01",
+    "min_compare_days": 14,
+    "_說明": "上個月＝最近一個已結束的日曆月。query_months＝查詢層規則看最近幾個完整月（預設 3）。history_start：月趨勢與週趨勢從這一天起算（週趨勢取這天之後第一個完整週）；沒有 history_start 時週趨勢退回固定 trend_weeks 週。lag_days：週趨勢到「今天往前幾天」為止（Google 最後幾天的數字還沒定案）。日均一律除以那個資料來源在那個月實際有資料的天數；min_compare_days：上個月或前一個月有資料的天數少於這個數（例如新建的 Search Console 資源，或 GA4 扣掉 ga4_gaps 停測日子後），那個來源就不做月對月比較。query_months、min_compare_days 至少 1，lag_days 至少 0（設定檔檢查會擋）。query_months 改了，改寫候選、提高曝光的「每月」效益也會照實際月數換算。"
+  },
+
+  "thresholds": {
+    "_說明": "規則門檻（全部站共用；個別站可在 sites[].thresholds_override 逐條覆寫）。比例一律寫小數（0.7＝70%）。",
+    "rewrite": {
+      "min_page_impr": 3000,
+      "max_page_position": 10,
+      "ctr_ratio_max": 0.7,
+      "min_missing_clicks": 10,
+      "top_queries": 5,
+      "ai_impr_share_min": 0.4,
+      "ai_ctr_max": 0.01,
+      "serp_check_max_pos": 5,
+      "serp_check_max_ctr": 0.005,
+      "serp_check_min_impr": 1000,
+      "_說明": "改寫候選（提高點閱）：三個月頁面曝光 ≥ min_page_impr、平均排名 ≤ max_page_position、實際點閱率 ≤ 本站同排名期望值 × ctr_ratio_max、估計少掉 ≥ min_missing_clicks 次。AI 佔曝光 ≥ ai_impr_share_min 且 AI 點閱率 < ai_ctr_max 判「AI 摘要已回答」；主要查詢排名 ≤ serp_check_max_pos、曝光 ≥ serp_check_min_impr、點閱率 < serp_check_max_ctr 判「要人工看搜尋結果頁」。"
+    },
+    "raise_impr": {
+      "pos_min": 8,
+      "pos_max": 20,
+      "min_impr": 300,
+      "top_queries": 5,
+      "max_rows": 30,
+      "_說明": "提高曝光：三個月平均排名在 pos_min～pos_max、曝光 ≥ min_impr 的非品牌查詢，依頁面（或主題）分組。"
+    },
+    "traffic": {
+      "min_sessions": 100,
+      "max_rows": 20,
+      "ai_click_share_min": 0.5,
+      "min_gsc_clicks": 20,
+      "line_rate_ratio_max": 0.5,
+      "_說明": "加強導流：上個月工作階段 ≥ min_sessions。官網模式（traffic_mode＝destination）列出轉換點擊率 < 全站 × line_rate_ratio_max 的頁；內容站模式（source）列出轉換點擊與姊妹站點擊都是 0 的頁。另列搜尋點擊 ≥ min_gsc_clicks、AI 點擊佔 ≥ ai_click_share_min 的頁。"
+    },
+    "decline": {
+      "drop_pct": 0.3,
+      "min_drop": 15,
+      "rank_worse": 1.0,
+      "impr_drop_pct": 0.2,
+      "max_rows": 30,
+      "transfer_min_share": 0.3,
+      "evidence_min_share": 0.3,
+      "verify_top_queries": 5,
+      "verify_max_queries": 100,
+      "_說明": "點擊衰退：上個月對前一個月用日均比；日均降幅 ≥ drop_pct 且換算整月少 ≥ min_drop 次。排名變差 ≥ rank_worse 名判「排名退」。日均曝光降 ≥ impr_drop_pct、排名沒退的頁要先查證：取這頁流失最多的 verify_top_queries 個查詢，到 gsc_domain_site（含同站其他網址與姊妹站）看各網址的曝光；其他網址接走的曝光 ≥ 這幾個查詢流失的 transfer_min_share，而且至少說明這頁整體曝光減少的 evidence_min_share →「曝光轉到其他網址」（要先查互搶與網址異動，不會排到先不動）；接走的量只占整頁流失的一小部分（不到 evidence_min_share）時改判「曝光下降、原因待查」，依據寫明接手的曝光說明了這頁流失的幾 %；這些查詢在所有網址合計的曝光也降 ≥ impr_drop_pct，而且看得到的查詢至少說明這頁曝光減少的 evidence_min_share →「可能是需求變少（推定）」（分不出是搜尋的人變少還是本站在部分搜尋結果版面消失，要人工用 Google 搜尋趨勢確認；行動清單排「低」、不自動先不動）；其餘「曝光下降、原因待查」。每站每次最多查證 verify_max_queries 個查詢（每個查詢一次唯讀查詢）。"
+    },
+    "cannibal": {
+      "min_impr_each": 100,
+      "min_urls": 2,
+      "max_rows": 30,
+      "winner_max_pos": 1.5,
+      "winner_min_click_share": 0.7,
+      "_說明": "同一查詢出現多個自家網址（用 gsc_domain_site 看，含子網域）：每個網址曝光 ≥ min_impr_each、網址數 ≥ min_urls。同站有明顯贏家（排名 ≤ winner_max_pos 且拿走 ≥ winner_min_click_share 點擊）就不列。"
+    },
+    "bot": {
+      "min_impr": 1000,
+      "max_clicks": 0,
+      "tw_hk_share_max": 0.3,
+      "max_candidates": 40,
+      "_說明": "疑似機器查詢：三個月曝光 ≥ min_impr、點擊 ≤ max_clicks，而且來自 bot_home_countries（預設台灣、香港）的曝光佔比 < tw_hk_share_max。max_candidates＝最多檢查幾個查詢（每個查詢多一次 API 呼叫）。"
+    },
+    "ai_cited": {
+      "max_pos": 1.5,
+      "max_ctr": 0.01,
+      "min_impr": 500,
+      "max_rows": 30,
+      "exclude_from_baseline": true,
+      "_說明": "排名前面但點閱率特別低的查詢：平均排名 ≤ max_pos、點閱率 < max_ctr、曝光 ≥ min_impr。這三個數字都來自一般搜尋，分辨不出是 AI 摘要、精選摘要、地圖包還是其他版面吃掉點擊，只是「請實際搜尋看看」的訊號。exclude_from_baseline＝這些離群的詞不算進「本站同排名點閱率」基準（false＝照算）；不論設定如何，都不會因此把頁面從改寫候選拿掉，只在候選卡上標註。"
+    },
+    "ai_pages": {
+      "min_ai_impr": 500,
+      "good_ctr": 0.025,
+      "poor_ctr": 0.01,
+      "low_ai_share": 0.1,
+      "_說明": "AI 逐頁型態：AI 曝光 ≥ min_ai_impr 的頁才分型。AI 佔該頁曝光 < low_ai_share＝傳統曝光大但 AI 很少帶到；AI 點閱率 ≥ good_ctr＝有人點；< poor_ctr＝幾乎沒人點。"
+    }
+  },
+
+  "bot_home_countries": ["twn", "hkg"],
+  "_bot_home_countries說明": "判斷機器查詢時，哪些國家算「本地」（Search Console 的三碼小寫國碼）。",
+
+  "gate_text": {
+    "content": "動手前請人工確認；醫療內容要先查證",
+    "title": "動手前請人工確認",
+    "_說明": "行動清單每一項「需要的把關」欄位的文字。content＝會動到內容的項目；title＝只改標題、描述或版面入口的項目。"
+  },
+
+  "ai_export_stale_days": 35,
+  "_ai_export_stale_days說明": "生成式 AI 成效報表最新一份的最後一天，距離這次更新超過幾天就在頁面提醒「該匯出新的了」。",
+
+  "api_watch": {
+    "enabled": true,
+    "url": "https://searchconsole.googleapis.com/$discovery/rest?version=v1",
+    "timeout_sec": 20,
+    "baseline_revision": "20261130",
+    "baseline_checked": "2026-12-02",
+    "known_types": ["WEB", "IMAGE", "VIDEO", "NEWS", "DISCOVER", "GOOGLE_NEWS", "WEB_MULTIMODAL"],
+    "known_dimensions": ["DATE", "QUERY", "PAGE", "COUNTRY", "DEVICE", "SEARCH_APPEARANCE", "HOUR", "BRANDED_CLASSIFICATION"],
+    "_說明": "API 開放偵測：每次更新讀一次 Search Console API 的公開規格文件（不帶任何憑證），看 type／dimensions 有沒有多出新值（例如生成式 AI 資料開放進 API）。不想連這個網址就把 enabled 設成 false。baseline_revision、baseline_checked 只是記錄「known_types／known_dimensions 是哪一版規格、哪天核對的」，程式不讀；偵測到新值、確認過後，把新值加進 known_ 清單並更新這兩個記錄。"
+  },
+
+  "update_schedule_text": "每月初手動更新",
+  "ai_export_text": "每月初匯出（期間選 3 個月）",
+  "_文字說明": "update_schedule_text、ai_export_text 只是顯示在頁面上的提醒文字。",
+
+  "ga_overview": {
+    "landing_rows": 20,
+    "_說明": "GA4 流量總覽：到達頁排行列幾名。篩選和其他 GA4 數字相同（只算 ga4_host 主機、排除 ga4_exclude_countries）。"
+  },
+  "cannibal_exclude_regex": "^site:|醫師$|醫生$",
+  "_cannibal_exclude_regex說明": "互搶檢查不看的查詢（搜尋運算子、人名查詢等）。",
+  "traffic_ai_direction_text": "首屏先給結論，接著放下一步入口",
+
+  "health_lights": {
+    "volume_amber_below": -5,
+    "volume_red_below": -15,
+    "min_volume": 20,
+    "rate_pp": {
+      "ctr": [0.2, 0.5],
+      "engaged_rate": [2, 5],
+      "line_rate": [2, 4],
+      "gbp_rate": [2, 4]
+    },
+    "rate_min_base": 100,
+    "seasonal_check": true,
+    "seasonal_yoy_ok_pct": -5,
+    "_說明": "健檢燈號。數量看日均變化％：≥ volume_amber_below 綠、介於兩者之間黃、< volume_red_below 紅；兩個月都小於 min_volume 給灰（數字太小不判斷）。比率看百分點差：rate_pp 每項 [黃燈跌幅, 紅燈跌幅]（line_rate＝轉換點擊率）；分母兩個月都小於 rate_min_base 給灰。seasonal_check：月對月紅或黃、但去年同月比沒有退，就註明「可能是季節性」並降一級。"
+  },
+  "yoy": {
+    "gsc_keep_days": 480,
+    "_說明": "去年同月比：Search Console 約保留 16 個月；資料來源去年同月還沒開始記錄、或不滿整月，就不比並寫原因。"
+  },
+  "opportunity": {
+    "top_pages": 60,
+    "good_pos_max": 5,
+    "good_gap_min_clicks": 30,
+    "good_ctr_ratio_max": 0.8,
+    "near_pos_min": 8,
+    "near_pos_max": 20,
+    "near_min_impr": 3000,
+    "longtail_max_impr": 1000,
+    "_說明": "機會矩陣：最近三個完整月曝光最多的 top_pages 頁。同名次點閱率＝本站同名次區間的實際點閱率（非品牌、排除機器與 AI 引用位查詢）。排名 ≤ good_pos_max、少掉 ≥ good_gap_min_clicks、點閱率 < 同名次 × good_ctr_ratio_max →「排名好、點閱率偏低」；排名 near_pos_min～near_pos_max 且曝光 ≥ near_min_impr →「差一點上第一頁」；曝光 < longtail_max_impr 或排名更後面 →「長尾」；其餘「表現正常」。"
+  },
+  "actions": {
+    "effort_weight": {"小": 1, "中": 2, "大": 3},
+    "high_min_score": 1.0,
+    "mid_min_score": 0.25,
+    "max_high": 5,
+    "hold_statuses": ["觀察中", "季節性", "承接頁", "月報追蹤中", "戰役進行中", "其他科別"],
+    "kw_drop_pct": -20,
+    "kw_min_prev_impr": 100,
+    "kw_service_regex": "皮膚|小兒|兒科|兒童|疫苗|生長|骨齡|過敏|氣喘|睡眠|打呼|減重|體重|家醫",
+    "kw_allowed_tokens_regex": "範例市|範例區|推薦|診所|門診|附近|皮膚科|皮膚|小兒科|小兒|兒科|兒童|疫苗|生長|骨齡|過敏|氣喘|睡眠|打呼|減重|體重|家醫科|家醫|\\s",
+    "channel_min_sessions": 100,
+    "channel_drop_pct": -30,
+    "channel_exclude": ["自然搜尋", "AI 助理"],
+    "base_priority": {
+      "gbp_reviews": "高",
+      "gbp_keywords": "中",
+      "health_red": "中",
+      "cannibal": "中",
+      "ai_low_share": "低",
+      "default": "低"
+    },
+    "related_links": 3,
+    "related_exclude_topics": ["其他", "門診資訊與首頁", "首頁與舊文"],
+    "query_name_risk_regex": "診所|醫院|醫師|醫生|院長",
+    "query_medical_chars": "科病症炎痛疹苗檢藥燒咳癢瘡斑痘痣疣喘敏睡胖瘦高矮奶便尿血骨齡",
+    "_說明": "優先行動清單。分數＝預估每月效益佔該站上個月總量的％ ÷ 工夫權重（effort_weight）；≥ high_min_score 為「高」、≥ mid_min_score 為「中」、其餘「低」；算不出效益的依 base_priority 給固定優先級。每站「高」最多 max_high 項。備註狀態在 hold_statuses 的一律「先不動」。商家檔案發現關鍵字：非品牌、符合 kw_service_regex、拿掉 kw_allowed_tokens_regex 的字之後不剩任何字（避免把別家診所或人名寫進建議；請把你的地名加進 kw_allowed_tokens_regex），日均跌幅 ≤ kw_drop_pct％ 且前一個月曝光 ≥ kw_min_prev_impr 才列。流量管道：兩個月較大的一個 ≥ channel_min_sessions、日均變化 ≤ channel_drop_pct％。建議文字裡的查詢：含 query_name_risk_regex 的字、拿掉一般字後還剩字的不放；只有 2～3 個中文字又不含 query_medical_chars 任一字的也不放（可能是人名）。"
+  },
+
+  "events": [
+    {"site": "clinic", "date": "2026-02-15", "label": "示範：官網改版上線", "kind": "網站改版"},
+    {"site": "blog", "date": "2026-11-05", "label": "示範：熱門文章改寫上線", "kind": "內容改寫"}
+  ],
+  "_events說明": "已知事件（網站改版、重要文章改寫上線）：畫在週趨勢圖上的直虛線。site 填 sites[].id。",
+
+  "_sites說明": "每站一組設定；站台層的鍵會蓋過上層同名鍵（例如每站可以有自己的 conversion），thresholds_override 逐條覆寫上層 thresholds，insights_override 逐條覆寫 health_lights／opportunity／actions／yoy。一個站至少要填 id、gsc_site、gsc_domain_site、site_origin、ga4_property、ga4_host。",
+  "sites": [
+    {
+      "id": "clinic",
+      "short_label": "範例診所",
+      "site_label": "www.example.com（範例診所官網）",
+      "_基本說明": "gsc_site＝這一站的 Search Console 資源（網域資源寫 sc-domain:example.com；網址前置字元資源寫 https://www.example.com/）。同一個網域底下有好幾站時，每站要用各自的網址前置字元資源，不能共用、也不能用涵蓋其他站的網域資源（搜尋數字會混在一起，build_data.py 會停下來）；父網域資源留給 gsc_domain_site。只有一站時，也要網域底下沒有其他有流量的主機（例如沒有 blog 子網域），gsc_site 才可以用網域資源，否則一律用這一站自己的網址前置字元資源（網域資源會把所有主機的搜尋數字一起算，GA4 只算 ga4_host）。gsc_domain_site＝用來看自家網址互搶、查證點擊衰退的頁是不是被別的網址接走曝光的資源（建議用網域資源，含子網域）。site_origin＝網站開頭（不含結尾斜線）。ga4_property＝GA4 資源編號（GA4 管理 → 資源設定可看到，格式 properties/數字）。ga4_host＝只算這個主機名稱的流量。",
+      "gsc_site": "https://www.example.com/",
+      "gsc_domain_site": "sc-domain:example.com",
+      "site_origin": "https://www.example.com",
+      "ga4_property": "properties/1001",
+      "ga4_host": "www.example.com",
+      "ga4_exclude_countries": [],
+      "ga4_gaps": [
+        {"start": "2026-06-10", "end": "2026-06-12", "note": "示範：GA4 在 2026-06-10～06-12 沒有資料（追蹤碼暫時遺失），期間跨到這段的 GA4 數字會偏低"}
+      ],
+      "_ga4_gaps說明": "GA4 已知缺資料的日期（含頭尾兩天）：月份跨到這段就在備註寫出來，而且這些日子會從 GA4 類指標（工作階段、轉換點擊、點到姊妹站）的可觀測天數扣掉；扣完少於 periods.min_compare_days 天的月份不做月對月比較（燈號灰色、不出下滑建議），去年同月跨到停測日子也不比。沒有就留空陣列。",
+      "title_strip_suffixes": ["｜範例診所"],
+      "known_bot_queries": [],
+      "ai_export_prefix": "https___www.example.com_-",
+      "_ai_export_prefix說明": "ai_exports/ 裡哪些檔案屬於這一站：檔名開頭。Search Console 匯出的檔名通常是「資源名稱-Performance-on-Search-Generative-AI-Features-日期.xlsx」：網域資源 sc-domain:example.com 的檔名開頭是 example.com-；網址前置字元資源 https://www.example.com/ 的開頭是 https___www.example.com_-（:／ 都變成 _）。程式只讀「搜尋」的生成式 AI 報表：檔名開頭符合、而且檔名有 Performance-on-Search-Generative-AI（不分大小寫）的 xlsx，例如 https___www.example.com_-Performance-on-Search-Generative-AI-Features-2026-12-02.xlsx；開頭符合的其他 xlsx 會略過並警告，包括一般搜尋成效報表（例如 https___www.example.com_-Performance-on-Search-2026-12-02.xlsx）和 Discover 的生成式 AI 報表（例如 https___www.example.com_-Performance-on-Discover-Generative-AI-Features-2026-12-02.xlsx），工作表結構都一樣。程式讀的是 Search Console 介面語言設為繁體中文時匯出的工作表名稱「圖表」「網頁」。這一站不匯入 AI 報表就設成空字串、null 或刪掉這個鍵（程式直接略過這一站，不會拿到別站的檔）。",
+      "brand_regex": "範例診所|example clinic",
+      "_brand_regex說明": "品牌字（診所名、網站名）：Google 判為品牌的查詢之外，符合這個正規表示式的也算品牌。",
+      "traffic_mode": "destination",
+      "_traffic_mode說明": "destination＝這站本身就是要讓人聯絡的官網（看轉換點擊率）；source＝內容站／部落格（看有沒有人點出去到轉換入口或姊妹站）。",
+      "group_by": "theme",
+      "_group_by說明": "page＝改寫候選、提高曝光以頁面為單位；theme＝先依 theme_sets 的詞家族把查詢歸主題再彙總（適合頁面少、一頁承接很多詞的官網）。",
+      "theme_sets": [
+        {
+          "label": "季節主題",
+          "families": {"流感": "流感", "發燒": "發燒"},
+          "note": {"status": "觀察中", "note": "示範：季節性主題，流感季結束前先觀察。", "direction_override": "等流感季結束再看"},
+          "_說明": "note（選填）＝這組主題的既有決議：status 在 actions.hold_statuses 裡的，行動清單會列為「先不動」。"
+        },
+        {
+          "label": "門診主題",
+          "families": {
+            "疫苗": "疫苗|vaccine",
+            "生長": "生長|長高|長不高|身高|骨齡",
+            "過敏": "過敏|氣喘",
+            "睡眠": "睡眠|打呼",
+            "體重": "體重|減重|肥胖",
+            "皮膚": "皮膚|濕疹|青春痘",
+            "地區": "範例市|範例區",
+            "時間": "門診時間|夜診|假日"
+          },
+          "family_precedence": [["生長", "體重"]],
+          "_說明": "families＝主題名稱 → 正規表示式；一個查詢命中多個主題時，取第一個「非修飾詞」主題。family_precedence 的 [A, B]＝兩個都命中時拿掉 B。"
+        }
+      ],
+      "theme_modifier_families": ["地區", "時間"],
+      "other_specialty_regex": "牙科|眼科|骨科",
+      "other_specialty_direction": "是否經營由負責人決定",
+      "_其他科別說明": "查詢含其他科別的大詞：單獨歸成「其他科別大詞」，交給負責人決定要不要經營。不需要就留空字串。",
+      "local_regex": "範例市|範例區",
+      "_local_regex說明": "在地題材判斷（頁面標題含這些字＝在地題材）。只用在內容站的導流建議。",
+      "sister_sessions": null,
+      "sister_link": null,
+      "inbound": {"label": "範例衛教部落格", "source_regex": "^blog$"},
+      "_姊妹站說明": "選填，不用就填 null。sister_sessions＝本站把人帶到另一個網站，在「那個網站」的 GA4 用來源／媒介認出來（label、ga4_property、host、source、medium）。sister_link＝本站頁面上點到另一個網站的次數（label、link_domain_regex；用 GA4 的 click 事件）。inbound＝從自家其他網站轉入本站的工作階段（label、source_regex 比對 GA4 的 sessionSource）。",
+      "gbp": true,
+      "gbp_account": "1234567890",
+      "gbp_location": "9876543210",
+      "_gbp說明": "gbp: true＝這一站抓 Google 商家檔案（只讀每日成效、發現關鍵字、評論彙總）。gbp_account＝商家檔案帳號編號、gbp_location＝地點編號（都是數字，取得方式見 README）。沒有商家檔案或還沒申請到 API 權限就設 false。",
+      "gbp_options": {
+        "keyword_rows": 30,
+        "keyword_months_back": 3,
+        "review_reply_window_months": 2,
+        "settle_days": 7,
+        "_說明": "settle_days＝離更新日超過幾天的日子一律視為 Google 已發布（已發布的日子沒有數字＝0；最近幾天各指標發布時間不同，還沒發布完整的不算）。keyword_rows＝發現關鍵字列幾個；keyword_months_back＝從上個月往回找幾個月，找最新有資料的那個月（Google 月資料約延遲一個月）；review_reply_window_months＝評論留下後幾個月內才列為待回覆，更早的只當累計參考。"
+      },
+      "check_pages": ["/", "/vaccine/"],
+      "_check_pages說明": "驗收模式（--start／--end）額外列出這幾頁的數字。",
+      "page_notes": {
+        "/flu-vaccine/": {"status": "季節性", "note": "示範：流感疫苗文有季節性，10 月高峰後回落屬正常。"},
+        "/weight-clinic/": {"status": "承接頁", "note": "示範：新開的承接頁，滿三個月再評估。"}
+      },
+      "_page_notes說明": "人工備註某頁的狀態（觀察中、季節性、承接頁…）。status 在 actions.hold_statuses 裡的頁，行動清單一律「先不動」；可加 hold_until（複查日）與 direction_override（取代建議方向）。路徑要和頁面一樣（/開頭、結尾斜線照網站實際）。",
+      "page_note_patterns": [],
+      "site_notes": [
+        "示範：主要看的導流指標是 LINE 點擊（設定檔 conversion）。",
+        "示範：建議文字避免療效承諾與比較性宣稱，也不要寫到其他院所或醫師的名字。",
+        "示範：動手改任何內容前都要人工確認；儀表板只讀數字，不會改網站。"
+      ],
+      "_site_notes說明": "顯示在總覽「既有決議」的文字。",
+      "thresholds_override": {
+        "rewrite": {"min_page_impr": 1000},
+        "raise_impr": {"min_impr": 150},
+        "ai_pages": {"min_ai_impr": 150},
+        "ai_cited": {"min_impr": 200},
+        "bot": {"min_impr": 500},
+        "traffic": {"min_sessions": 50}
+      },
+      "_thresholds_override說明": "流量較小的官網把門檻調低（只寫要改的那幾條）。",
+      "insights_override": {
+        "opportunity": {"good_gap_min_clicks": 15, "near_min_impr": 500, "longtail_max_impr": 200}
+      },
+      "traffic_direction_text": "確認首屏與頁尾都有清楚的 LINE 入口（預約、詢問）",
+      "topic_groups": [
+        {"topic": "門診資訊與首頁", "patterns": ["^/$", "^/clinic-hours/", "^/qa/", "^/doctors/", "^/news/", "門診時間"]},
+        {"topic": "疫苗", "patterns": ["vaccine", "疫苗"]},
+        {"topic": "生長", "patterns": ["growth", "生長", "身高"]},
+        {"topic": "過敏與皮膚", "patterns": ["allergy", "skin", "過敏", "皮膚"]},
+        {"topic": "睡眠與體重", "patterns": ["sleep", "weight", "睡眠", "體重"]},
+        {"topic": "衛教文章", "patterns": ["^/articles/"]}
+      ],
+      "_topic_groups說明": "主題線（topics 表）：每頁用路徑與標題各比一次，依序比對，第一個符合的就是它的主題；都不符合歸「其他」。"
+    },
+    {
+      "id": "blog",
+      "short_label": "範例部落格",
+      "site_label": "blog.example.com（範例衛教部落格）",
+      "gsc_site": "https://blog.example.com/",
+      "gsc_domain_site": "sc-domain:example.com",
+      "site_origin": "https://blog.example.com",
+      "ga4_property": "properties/1002",
+      "ga4_host": "blog.example.com",
+      "ga4_exclude_countries": ["China"],
+      "_ga4_exclude_countries說明": "GA4 要排除的國家（GA4 的英文國名，例如 China）：常用來排除機器流量。",
+      "ga4_gaps": [],
+      "title_strip_suffixes": [" - 範例衛教部落格"],
+      "known_bot_queries": [],
+      "ai_export_prefix": "https___blog.example.com_-",
+      "brand_regex": "範例衛教",
+      "traffic_mode": "source",
+      "group_by": "page",
+      "local_regex": "範例市|範例區",
+      "sister_sessions": {"label": "範例工具站", "ga4_property": "properties/1003", "host": "tools.example.com", "source": "blog", "medium": "referral"},
+      "sister_link": {"label": "範例診所官網", "link_domain_regex": "www\\.example\\.com"},
+      "inbound": null,
+      "gbp": false,
+      "gbp_account": "",
+      "gbp_location": "",
+      "check_pages": ["/growth-chart-guide/"],
+      "page_notes": {
+        "/growth-chart-guide/": {"status": "觀察中", "hold_until": "2027-01-15", "note": "示範：11 月改寫成判讀指南，觀察 8 週再決定。", "direction_override": "觀察中：複查前先不動"}
+      },
+      "page_note_patterns": [
+        {"regex": "^/archive/", "status": "舊文", "note": "示範：舊的生活文，不是衛教主軸；若其實是主軸文章，請忽略這個標記。", "direction_override": "先確認是不是主軸；不是就不處理", "demote": true}
+      ],
+      "_page_note_patterns說明": "用正規表示式一次備註一批頁。demote: true＝這些頁在各表排到最後，行動清單「先不動」。",
+      "site_notes": [
+        "示範：主要看的導流指標是 LINE 點擊與「點到範例診所官網」。",
+        "示範：動手改任何內容前都要人工確認；儀表板只讀數字，不會改網站。"
+      ],
+      "thresholds_override": {},
+      "insights_override": {
+        "health_lights": {"rate_pp": {"ctr": [0.1, 0.25]}}
+      },
+      "traffic_direction_text": "首屏先給結論，再放下一步入口（相關工具、延伸閱讀）；在地題材才放診所 LINE 入口",
+      "topic_groups": [
+        {"topic": "發燒與感染", "patterns": ["fever", "flu", "enterovirus", "rsv", "cough", "發燒", "流感", "咳"]},
+        {"topic": "生長發育", "patterns": ["growth", "height", "身高", "生長"]},
+        {"topic": "睡眠與教養", "patterns": ["sleep", "screen", "睡", "3C"]},
+        {"topic": "營養與腸胃", "patterns": ["picky", "constipation", "挑食", "便秘"]},
+        {"topic": "皮膚", "patterns": ["eczema", "皮膚"]},
+        {"topic": "疫苗", "patterns": ["vaccine", "疫苗"]},
+        {"topic": "首頁與舊文", "patterns": ["^/$", "^/archive/"]}
+      ]
+    }
+  ]
+}

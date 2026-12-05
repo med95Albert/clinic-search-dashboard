@@ -1,0 +1,1598 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.tk { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.tk h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.tk h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-sm); padding-top: var(--cds-pad-md); border-top: 1px solid var(--color-border-line); }
+.tk h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.tk p { margin: 0 0 var(--cds-gap-sm); line-height: 1.6; }
+.tk .tk-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.tk .tk-lead { font-size: var(--cds-font-size-body); }
+.tk .tk-num { font-variant-numeric: tabular-nums; }
+.tk .tk-box { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); margin: var(--cds-gap-sm) 0; }
+.tk .tk-guard { border-left: 3px solid var(--color-warn); }
+.tk .tk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: var(--cds-gap-sm); }
+.tk .tk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); min-width: 0; }
+.tk .tk-lab { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.tk .tk-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; }
+.tk .tk-good { color: var(--color-ok); }
+.tk .tk-bad { color: var(--color-bad); }
+.tk .tk-warn { color: var(--color-warn); }
+.tk .tk-flat { color: var(--color-fg-muted); }
+.tk .tk-chart { position: relative; min-height: 220px; }
+.tk .tk-chart svg { display: block; width: 100%; height: 220px; overflow: visible; }
+.tk .tk-chart text, .tk .tk-fig text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.tk .tk-fig { position: relative; min-height: 120px; }
+.tk .tk-fig svg { display: block; width: 100%; overflow: visible; }
+.tk .tk-fig-tall { min-height: 320px; }
+.tk .tk-chart text.tk-halo, .tk .tk-fig text.tk-halo { fill: var(--color-fg); stroke: var(--color-bg); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+.tk .tk-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.tk .tk-tip.tk-tip-wrap { white-space: normal; max-width: min(420px, 100%); line-height: 1.5; }
+.tk .tk-twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--cds-gap-lg); }
+.tk .tk-twocol > div, .tk .tk-grid > *, .tk .tk-cards > * { min-width: 0; }
+.tk p, .tk .tk-path, .tk .tk-line, .tk .tk-note { overflow-wrap: anywhere; }
+.tk .tk-scroll { overflow-x: auto; margin: var(--cds-gap-xs) 0 var(--cds-gap-md); }
+.tk table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.tk th, .tk td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tk th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.tk td.n, .tk th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk td.tk-wrap { white-space: normal; overflow-wrap: anywhere; min-width: 12em; }
+.tk .tk-cards { display: grid; gap: var(--cds-gap-sm); min-height: 60px; }
+.tk .tk-rec { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); min-width: 0; }
+.tk .tk-rec h4, .tk .tk-act h4 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); overflow-wrap: anywhere; }
+.tk .tk-path { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); word-break: break-all; }
+.tk .tk-badge { display: inline-block; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-warn); color: var(--color-warn); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: middle; font-weight: 400; }
+.tk .tk-ev { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px var(--cds-gap-md); margin: var(--cds-gap-sm) 0; }
+.tk .tk-ev div { min-width: 0; overflow-wrap: anywhere; }
+.tk .tk-ev .v { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.tk .tk-line { margin: 4px 0; font-size: var(--cds-font-size-caption); line-height: 1.6; }
+.tk .tk-line b { font-weight: var(--cds-font-weight-medium); }
+.tk .tk-note { margin-top: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); border-left: 3px solid var(--color-warn); padding-left: var(--cds-pad-sm); }
+.tk .tk-thr { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tk .tk-thr b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.tk details { margin: var(--cds-gap-md) 0; }
+.tk summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.tk ul { margin: 0; padding-left: 1.2em; }
+.tk li { margin: 2px 0; line-height: 1.6; }
+/* 頁首與分頁 */
+.tk .tk-headline { font-size: var(--cds-font-size-body); border-left: 3px solid var(--color-fg); padding-left: var(--cds-pad-md); }
+.tk .tk-tabs { display: flex; flex-wrap: wrap; gap: 0 var(--cds-gap-xs); margin: var(--cds-gap-md) 0 var(--cds-gap-sm); border-bottom: 1px solid var(--color-border-line); }
+.tk .tk-tab { font: inherit; font-size: var(--cds-font-size-body); background: transparent; color: var(--color-fg-muted); border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); margin-bottom: -1px; cursor: pointer; }
+.tk .tk-tab.on { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.tk .tk-tab:focus-visible, .tk .tk-btn:focus-visible, .tk .tk-linkbtn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.tk .tk-sec > h2:first-child { border-top: 0; margin-top: var(--cds-gap-md); padding-top: 0; }
+.tk .tk-btn { font: inherit; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); cursor: pointer; }
+.tk .tk-linkbtn { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 0; padding: 0; color: var(--color-fg); text-decoration: underline; cursor: pointer; }
+/* 診斷卡片 */
+.tk .tk-diag { display: grid; gap: var(--cds-gap-sm); min-height: 120px; }
+.tk .tk-dg { background: var(--color-panel); border: 1px solid var(--color-border-line); border-left-width: 4px; border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); min-width: 0; }
+.tk .tk-dg p { margin: var(--cds-gap-xs) 0; }
+.tk .sev-red { border-left-color: var(--color-bad); }
+.tk .sev-amber { border-left-color: var(--color-warn); }
+.tk .sev-green { border-left-color: var(--color-ok); }
+.tk .sev-info { border-left-color: var(--cds-chart-muted); }
+.tk .tk-sev { display: inline-block; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.tk .tk-dg details { margin: var(--cds-gap-xs) 0; }
+.tk .tk-dg summary, .tk .tk-met summary { font-weight: 400; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+/* 病人旅程 */
+.tk .tk-journey { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--cds-gap-sm); min-height: 200px; }
+.tk .tk-stage { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); min-width: 0; }
+.tk .tk-stage h3 { margin: 0 0 var(--cds-gap-xs); }
+.tk .tk-stage-n { color: var(--color-fg-muted); font-weight: 400; margin-right: 4px; }
+.tk .tk-met { padding: var(--cds-pad-sm) 0; border-top: 1px solid var(--color-border-line); min-width: 0; overflow-wrap: anywhere; }
+.tk .tk-stage h3 + .tk-met { border-top: 0; }
+.tk .tk-met.tk-rate { border: 1px dashed var(--color-fg-muted); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); margin: var(--cds-gap-xs) 0; background: var(--color-bg); }
+.tk .tk-met details { margin: 2px 0 0; }
+.tk .tk-met-top { font-size: var(--cds-font-size-caption); display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; }
+.tk .tk-met-lab { font-size: var(--cds-font-size-caption); margin: 2px 0; }
+.tk .tk-met-val { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.tk .tk-ratetag { border: 1px dashed var(--color-fg-muted); border-radius: 999px; padding: 0 6px; color: var(--color-fg-muted); }
+.tk .tk-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tk .l-green { background: var(--color-ok); }
+.tk .l-amber { background: var(--color-warn); }
+.tk .l-red { background: var(--color-bad); }
+.tk .l-gray { background: var(--cds-chart-muted); }
+/* 行動卡片 */
+.tk .tk-acts { display: grid; gap: var(--cds-gap-sm); min-height: 80px; }
+.tk .tk-act { background: var(--color-panel); border: 1px solid var(--color-border-line); border-left-width: 4px; border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); min-width: 0; }
+.tk .p-high { border-left-color: var(--color-bad); }
+.tk .p-mid { border-left-color: var(--color-warn); }
+.tk .p-low { border-left-color: var(--color-border-line); }
+.tk .p-hold { border-left-color: var(--cds-chart-muted); }
+.tk .tk-act-top { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; align-items: center; }
+.tk .tk-tag { display: inline-block; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 0 8px; color: var(--color-fg-muted); }
+.tk .tk-act ol { margin: 2px 0 var(--cds-gap-xs); padding-left: 1.6em; font-size: var(--cds-font-size-caption); }
+.tk .tk-act ol li { overflow-wrap: anywhere; }
+.tk .tk-act details { margin: var(--cds-gap-xs) 0; }
+.tk .tk-act summary { font-weight: 400; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tk .tk-act .tk-ev { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
+.tk .tk-group-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.tk .tk-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+/* 瀑布圖 */
+.tk .tk-wf { position: relative; min-height: 220px; }
+.tk .tk-wf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--cds-gap-sm); padding: 3px 0; border-bottom: 1px solid var(--color-border-line); }
+.tk .tk-wf-lab { flex: 1 1 12em; max-width: 22em; font-size: var(--cds-font-size-caption); min-width: 0; overflow-wrap: anywhere; }
+.tk .tk-wf-end .tk-wf-lab { font-weight: var(--cds-font-weight-medium); }
+.tk .tk-wf-track { flex: 3 1 16em; position: relative; height: 22px; min-width: 0; }
+.tk .tk-wf-bar { position: absolute; top: 3px; height: 16px; border-radius: 3px; min-width: 2px; }
+.tk .tk-wf-val { position: absolute; top: 1px; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
+/* 漲跌頁 */
+.tk .tk-mv-list { min-height: 120px; }
+.tk .tk-mv { padding: var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); min-width: 0; }
+.tk .tk-mv-t { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); overflow-wrap: anywhere; }
+.tk .tk-mv-row { display: flex; align-items: center; gap: var(--cds-gap-sm); margin: 3px 0; }
+.tk .tk-mv-track { flex: 1 1 auto; min-width: 40px; height: 8px; }
+.tk .tk-mv-bar { height: 8px; border-radius: 2px; min-width: 2px; }
+.tk .tk-mv-v { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 圖例與格內橫條 */
+.tk .tk-legend { display: flex; flex-wrap: wrap; gap: 4px var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0; }
+.tk .tk-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.tk .tk-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tk .tk-sq { display: inline-block; width: 12px; height: 10px; border-radius: 2px; flex: none; }
+.tk .tk-cellbar { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.tk .tk-cellbar i { display: inline-block; height: 8px; border-radius: 2px; min-width: 1px; }
+@media print {
+  .tk .tk-tabs { display: none; }
+  .tk .tk-sec[hidden] { display: block; }
+  .tk .tk-sec + .tk-sec { break-before: page; }
+}
+</style>
+
+<div class="tk" id="tk-top">
+  <h1>搜尋成效儀表板</h1>
+  <p class="tk-headline" id="headline-line"><b>這個月一句話：</b><span data-draw="headline" data-source="diagnosis" data-field="headline">—</span></p>
+  <div class="tk-box" id="site-switch">
+    <label for="site" class="tk-lab">各分頁顯示哪一站：</label>
+    <select class="dash-select" id="site" aria-label="切換網站"></select>
+  </div>
+  <p class="tk-muted" id="freshness"><span data-draw="cell" data-source="run_info" data-field="schedule_text" data-row="0">—</span>，也可以隨時重跑 build_data.py 與 render.py 更新。這次看的是上個月 <b data-draw="cell" data-source="periods" data-field="start" data-where="id=lm">—</b>～<b data-draw="cell" data-source="periods" data-field="end" data-where="id=lm">—</b>，和前一個月比；產生時間 <span data-draw="cell" data-source="run_info" data-field="generated" data-row="0">—</span>。</p>
+  <p class="tk-bad" id="prelim-warn" hidden><b>上個月最後幾天是初步數字</b>：這次更新離月底不到 3 天，Google 還在補最後幾天的資料，數字之後可能小幅變動。</p>
+
+  <nav class="tk-tabs" role="tablist" aria-label="分頁">
+    <button type="button" class="tk-tab on" role="tab" id="tab-summary" data-tab="summary" aria-controls="summary" aria-selected="true">總覽</button>
+    <button type="button" class="tk-tab" role="tab" id="tab-why" data-tab="why" aria-controls="why" aria-selected="false">為什麼變了</button>
+    <button type="button" class="tk-tab" role="tab" id="tab-actions" data-tab="actions" aria-controls="actions" aria-selected="false">行動清單</button>
+    <button type="button" class="tk-tab" role="tab" id="tab-local" data-tab="local" aria-controls="local" aria-selected="false">在地（商家檔案）</button>
+    <button type="button" class="tk-tab" role="tab" id="tab-ai" data-tab="ai" aria-controls="ai" aria-selected="false">AI 搜尋</button>
+    <button type="button" class="tk-tab" role="tab" id="tab-detail" data-tab="detail" aria-controls="detail" aria-selected="false">明細</button>
+  </nav>
+
+  <!-- ① 總覽 -->
+  <section class="tk-sec" id="summary" role="tabpanel" aria-labelledby="tab-summary">
+    <h2 id="diagnosis">這個月的診斷</h2>
+    <p class="tk-muted">由固定規則從數字判斷，依嚴重程度排序。<b class="tk-bad">紅＝要處理</b>、<b class="tk-warn">黃＝留意</b>、<b class="tk-good">綠＝正常</b>、<b class="tk-flat">資訊＝參考</b>。每一則下面的「去看」會跳到相關的分頁。</p>
+    <div class="tk-diag" data-source="diagnosis" data-draw="diag"></div>
+
+    <h2 id="journey"><span data-draw="cell" data-source="site_info" data-field="customer_label" data-row="0">病人</span>旅程：從被看見到行動</h2>
+    <p><span data-draw="cell" data-source="site_info" data-field="customer_label" data-row="0">病人</span>從「在 Google 上看到我們」到「真的點 <span data-draw="cell" data-source="site_info" data-field="conversion_name" data-row="0">轉換</span>、打電話」，中間分成四段。哪一段亮紅燈，問題就卡在那一段。每個數字都是上個月，和前一個月用<b>日均</b>比（兩個月天數不同）；變化的顏色看好壞，不看正負。</p>
+    <p class="tk-muted">虛線框的是<b>比率</b>（前一段有多少人走到下一段，例如點閱率＝看到的人裡有幾成點進來），其餘是數量。燈號：<span class="tk-dot l-green" aria-hidden="true"></span> 綠燈＝正常、<span class="tk-dot l-amber" aria-hidden="true"></span> 黃燈＝退步一點、<span class="tk-dot l-red" aria-hidden="true"></span> 紅燈＝退步明顯、<span class="tk-dot l-gray" aria-hidden="true"></span> 資料太少＝數字太小不判斷。門檻寫在「明細」分頁最下面的門檻表（規則名稱 health_lights 那幾列）；每項的「判定依據」可以展開看算法。</p>
+    <div class="tk-journey" data-source="health" data-draw="health"></div>
+
+    <h2 id="top-actions">本月優先做的事</h2>
+    <p class="tk-muted">從「行動清單」裡取優先級「高」與「中」的前 5 項。排序依據：預估每月多出的量佔這一站上個月總量的比例 ÷ 工夫大小。這些只是建議，<b>儀表板不會改網站</b>。</p>
+    <div class="tk-acts" data-source="actions" data-draw="top_actions"></div>
+    <p><button type="button" class="tk-btn" data-goto="actions">看全部行動清單 →</button></p>
+
+    <h2 id="overview">各站並排：上個月</h2>
+    <div class="tk-scroll"><table data-source="overview" data-row-key="site"><thead><tr><th data-field="label">網站</th><th class="n" data-field="clicks">搜尋點擊</th><th class="n" data-field="nb_clicks">非品牌點擊</th><th class="n" data-field="ai_click_share">AI 佔點擊</th><th class="n" data-field="ai_sessions">AI 助理工作階段</th><th class="n" data-field="line">轉換點擊</th></tr></thead><tbody data-draw="t_overview"></tbody></table></div>
+    <p class="tk-muted">非品牌點擊＝扣掉搜尋<span data-draw="cell" data-source="site_info" data-field="business_label" data-row="0">診所</span>名、網站名的點擊，代表「本來不認識我們」的人。「AI 佔點擊」是 Google AI 摘要＋AI 模式帶來的點擊佔搜尋點擊的比例（來自手動匯出檔，只算該月有資料的日期）；「AI 助理工作階段」是從 ChatGPT、Gemini 等點進網站的次數（GA4）。「轉換點擊」是各站設定檔 conversion 定義的主要轉換事件（例如 LINE 點擊）。</p>
+
+    <div class="tk-box tk-guard" id="guard">
+      <p><b>這個儀表板只看數字，不會改任何網站。</b>上面的診斷與建議是固定規則算出來的「方向」與證據數字，不是改寫內文；任何改寫動手前請人工確認，醫療內容要先查證。</p>
+      <p><b>既有決議（規則一律遵守）</b></p>
+      <ul data-draw="notes" data-source="notes"></ul>
+    </div>
+  </section>
+
+  <!-- ② 為什麼變了 -->
+  <section class="tk-sec" id="why" role="tabpanel" aria-labelledby="tab-why" hidden>
+    <h2 id="bridge">搜尋點擊變化拆解</h2>
+    <p>最上面一條是前一個月的<b>日均搜尋點擊</b>，最下面一條是上個月。中間每一條是一個原因讓日均點擊多了（<b class="tk-good">綠色，往右</b>）或少了（<b class="tk-bad">紅色，往左</b>）多少。綠紅兩邊相抵，就是整體的變化。季節性頁與有備註的頁單獨列，因為它們的變化是已知原因。</p>
+    <div class="tk-wf" data-source="click_bridge" data-draw="bridge"></div>
+    <details id="bridge-notes-box">
+      <summary>每一步怎麼算的</summary>
+      <ul data-draw="bridge_notes" data-source="click_bridge"></ul>
+    </details>
+
+    <h2 id="movers">漲最多與跌最多的頁</h2>
+    <p class="tk-muted">上個月對前一個月，日均搜尋點擊增加最多與減少最多的頁。橫條長度＝日均點擊變化的大小（兩欄用同一個比例尺）。「判因」分辨是排名前進／後退、點閱率改變，還是推定可能是需求變多／變少（曝光跟著增減、排名沒變；只是推定，要人工用搜尋趨勢確認）。標籤是設定檔裡的既有備註。</p>
+    <div class="tk-twocol">
+      <div><h3>漲最多</h3><div class="tk-mv-list" data-source="movers" data-draw="movers" data-dir="up"></div></div>
+      <div><h3>跌最多</h3><div class="tk-mv-list" data-source="movers" data-draw="movers" data-dir="down"></div></div>
+    </div>
+
+    <h2 id="posdist">排名分布：查詢排在第幾名</h2>
+    <p class="tk-muted">把每個搜尋字詞（查詢）依我們在 Google 的平均排名分四組，看曝光落在哪一組。第 1～3 名才有大部分的點擊；第 11 名以後在第二頁，幾乎沒人點。顏色越深＝排名越前面。</p>
+    <div class="tk-fig" data-source="pos_dist" data-draw="pos_bar"></div>
+    <div class="tk-scroll"><table data-source="pos_dist" data-row-key="site,period,bucket"><thead><tr><th data-field="period">期間</th><th data-field="bucket">排名</th><th class="n" data-field="queries">查詢數</th><th class="n" data-field="impr">曝光</th><th class="n" data-field="clicks">點擊</th><th class="n" data-field="impr_share">曝光佔比</th></tr></thead><tbody data-draw="t_pos"></tbody></table></div>
+    <ul class="tk-muted" data-draw="pos_note" data-source="pos_dist"></ul>
+
+    <h2 id="opportunity">機會矩陣：哪些頁還有空間</h2>
+    <p class="tk-muted">查詢期間（預設最近三個完整月）曝光最多的頁，每個點是一頁。往左＝排名越前面，往上＝曝光越多（對數刻度：每一格是前一格的 10 倍），點越大＝點擊越多。兩種有色的點是機會：「排名好、點閱率偏低」是排名不錯但點進來的人比本站同名次的頁少，通常是標題或說明文字的問題；「差一點上第一頁」是排名在第一頁邊緣，補強內容有機會往前。灰色的是表現正常或曝光太少的長尾頁。手指點或滑鼠移到點上可看數字。</p>
+    <div class="tk-fig tk-fig-tall" data-source="opportunity" data-draw="opp_chart"></div>
+    <div class="tk-twocol">
+      <div>
+        <h3>排名好、點閱率偏低（依少掉的點擊排序，前 8 頁）</h3>
+        <div class="tk-scroll"><table data-source="opportunity" data-row-key="site,page"><thead><tr><th data-field="title">頁面</th><th class="n" data-field="pos">排名</th><th class="n" data-field="impr">曝光</th><th class="n" data-field="ctr">點閱率</th><th class="n" data-field="exp_ctr">同名次點閱率</th><th class="n" data-field="gap_clicks">少掉的點擊</th><th data-field="status">備註</th></tr></thead><tbody data-draw="t_opp" data-quad="排名好、點閱率偏低" data-sort="gap_clicks"></tbody></table></div>
+      </div>
+      <div>
+        <h3>差一點上第一頁（依曝光排序，前 8 頁）</h3>
+        <div class="tk-scroll"><table data-source="opportunity" data-row-key="site,page"><thead><tr><th data-field="title">頁面</th><th class="n" data-field="pos">排名</th><th class="n" data-field="impr">曝光</th><th class="n" data-field="ctr">點閱率</th><th class="n" data-field="exp_ctr">同名次點閱率</th><th class="n" data-field="gap_clicks">少掉的點擊</th><th data-field="status">備註</th></tr></thead><tbody data-draw="t_opp" data-quad="差一點上第一頁" data-sort="impr"></tbody></table></div>
+      </div>
+    </div>
+    <p class="tk-muted">「少掉的點擊」＝如果點閱率和本站同名次的頁一樣，查詢期間（最近幾個完整月，設定檔 periods.query_months）可以多拿的點擊（負數代表比同名次做得好）。這是估計，不是實際損失。</p>
+
+    <h2 id="topics">主題線：哪一類內容帶來流量與行動</h2>
+    <p class="tk-muted">把頁面依主題分組（例如疫苗、生長發育、睡眠），看上個月各主題拿到多少搜尋點擊，以及有沒有帶來 <span data-draw="cell" data-source="site_info" data-field="conversion_label" data-row="0">轉換點擊</span>。轉換點擊率＝<span data-draw="cell" data-source="site_info" data-field="conversion_label" data-row="0">轉換點擊</span> ÷ 轉換可量測期間的工作階段。表中的工作階段總數涵蓋整月。這裡的工作階段是各頁（GA4 網頁路徑）加總：同一次造訪看了同主題兩頁會算兩次，所以各主題加起來會大於全站工作階段，主題的轉換點擊率也會比全站的低一些，只用來比主題之間的高低。主題分組寫在設定檔 topic_groups。</p>
+    <div class="tk-scroll"><table data-source="topics" data-row-key="site,topic"><thead><tr><th data-field="topic">主題</th><th class="n" data-field="pages">頁數</th><th class="n" data-field="click_share">點擊佔比</th><th class="n" data-field="clicks_cur">搜尋點擊</th><th class="n" data-field="daily_change">日均變化</th><th class="n" data-field="sessions">工作階段</th><th class="n" data-field="line_clicks">轉換點擊</th><th class="n" data-field="line_rate">轉換點擊率</th><th data-field="top_title">代表頁</th></tr></thead><tbody data-draw="t_topics"></tbody></table></div>
+
+    <h2 id="trend">趨勢</h2>
+    <h3 id="trend-weekly">週趨勢：每 7 天合計</h3>
+    <p class="tk-muted">期間 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=weeks">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=weeks">—</span>（<span data-draw="cell" data-source="periods" data-field="label" data-where="id=weeks">—</span>；從月趨勢起點之後第一個完整週起，到更新當天往前 3 天為止），每一點是 7 天的合計。Search Console 還沒有資料的週不畫。手指點或滑鼠移到點上可看數字。</p>
+    <p class="tk-muted">圖上的直虛線是已知事件（網站改版、重要文章改寫上線），畫在事件發生的那一週：<span data-draw="ev_list" data-source="events">—</span></p>
+    <div class="tk-twocol">
+      <div id="trend-clicks"><h3>搜尋點擊</h3><div class="tk-chart" data-source="weekly events" data-draw="wchart" data-field="clicks"></div></div>
+      <div id="trend-impr"><h3>搜尋曝光</h3><div class="tk-chart" data-source="weekly events" data-draw="wchart" data-field="impr"></div></div>
+    </div>
+    <h3 id="monthly">月趨勢：<span data-draw="cell" data-source="periods" data-field="label" data-where="id=months">—</span></h3>
+    <p class="tk-muted">期間 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=months">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=months">—</span>，每個日曆月一點，到上個月為止。逐月數字表在「明細」分頁。</p>
+    <div id="monthly-clicks"><h3>搜尋點擊（每月）</h3><div class="tk-chart" data-source="monthly" data-draw="mtchart" data-field="clicks"></div></div>
+  </section>
+
+  <!-- ③ 行動清單 -->
+  <section class="tk-sec" id="actions" role="tabpanel" aria-labelledby="tab-actions" hidden>
+    <h2 id="act-head">行動清單</h2>
+    <p>把各種規則找到的問題合成一張清單，每一項寫清楚問題、證據、具體做法、預估效益、工夫與需要的把關。<b>只是建議，儀表板不會改網站</b>；每一項動手前請人工確認，動到醫療內容的項目要先查證。</p>
+    <p class="tk-muted">優先級怎麼排：預估每月效益佔這一站上個月總量的比例 ÷ 工夫大小（小、中、大），比值越大越前面；算不出效益的項目依類型給固定優先級；觀察中、季節性、承接頁等有既有決議的項目一律「先不動」。</p>
+    <p class="tk-filter"><label for="act-type" class="tk-muted">只看類型：</label><select class="dash-select" id="act-type" data-draw="act_type" data-source="actions" aria-label="只看哪一種類型"></select></p>
+    <h3 class="tk-group-h" id="act-high"><span>高優先</span><span class="tk-muted"><span data-draw="act_count" data-prio="高" data-source="actions">—</span> 項</span></h3>
+    <div class="tk-acts" data-source="actions" data-draw="act_list" data-prio="高"></div>
+    <h3 class="tk-group-h" id="act-mid"><span>中優先</span><span class="tk-muted"><span data-draw="act_count" data-prio="中" data-source="actions">—</span> 項</span></h3>
+    <div class="tk-acts" data-source="actions" data-draw="act_list" data-prio="中"></div>
+    <h3 class="tk-group-h" id="act-low"><span>低優先</span><span class="tk-muted"><span data-draw="act_count" data-prio="低" data-source="actions">—</span> 項</span></h3>
+    <div class="tk-acts" data-source="actions" data-draw="act_list" data-prio="低"></div>
+    <details id="act-hold">
+      <summary>先不動（<span data-draw="act_count" data-prio="先不動" data-source="actions">—</span> 項）：有既有決議的頁，等決議到期再看</summary>
+      <p class="tk-muted">狀態是既有決議（<span data-draw="cell" data-source="thresholds" data-field="value" data-where="key=actions.hold_statuses" data-fmt="thr">—</span>）或被設定檔 page_note_patterns 標成降級（demote）的項目，規則仍然算出來給你參考，但這個月先不動，免得打亂正在觀察的結果。</p>
+      <div class="tk-acts" data-source="actions" data-draw="act_list" data-prio="先不動"></div>
+    </details>
+  </section>
+
+  <!-- ④ 在地（商家檔案） -->
+  <section class="tk-sec" id="local" role="tabpanel" aria-labelledby="tab-local" hidden>
+    <h2 id="gbp">Google 商家檔案（地圖與搜尋上的<span data-draw="cell" data-source="site_info" data-field="business_label" data-row="0">診所</span>卡片）</h2>
+    <p data-show-if="!has_gbp" hidden>這一站沒有設定 Google 商家檔案（設定檔 gbp 是 false），這一頁沒有資料。若有別站設定了商家檔案，請在上面切換網站。</p>
+    <div data-show-if="has_gbp" hidden id="gbp-box">
+      <p>有人在 Google 搜尋或 Google 地圖上找<span data-draw="cell" data-source="site_info" data-field="business_label" data-row="0">診所</span>時，旁邊或地圖上會出現<span data-draw="cell" data-source="site_info" data-field="business_label" data-row="0">診所</span>的商家檔案卡片。<b>曝光</b>＝這張卡片被看到的次數；<b>互動</b>＝看到之後點網站、打電話或規劃路線的次數。資料來自 Google 商家檔案 API（只讀）。</p>
+      <h3 id="gbp-health">健檢燈號：上個月對前一個月，以及去年同月比</h3>
+      <p class="tk-muted">燈號規則和「總覽」的<span data-draw="cell" data-source="site_info" data-field="customer_label" data-row="0">病人</span>旅程相同。月對月退步、但去年同月沒有退步的，可能是季節性。</p>
+      <div class="tk-grid" data-source="health" data-draw="gbp_health"></div>
+      <p class="tk-muted">每日資料 Google 約延遲 2～4 天才發布，目前發布到 <b data-draw="cell" data-source="sources" data-field="end" data-where="id=gbp">—</b>；沒發布的日子不算，漲跌用日均比。詳細說明在「明細」分頁的「各資料來源的資料日期」表的商家檔案那一列。</p>
+      <h3 id="gbp-now">上個月對前一個月</h3>
+      <div class="tk-grid" id="gbp-kpis" data-source="gbp_kpi" data-draw="gkpis"></div>
+      <div id="gbp-monthly-impr"><h3>曝光合計（每月，搜尋＋地圖）</h3><div class="tk-chart" data-source="gbp_monthly" data-draw="gmchart" data-field="impr_total" data-name="曝光合計" data-daily="daily_impr"></div></div>
+      <div class="tk-scroll"><table data-source="gbp_monthly" data-row-key="site,month"><thead><tr><th data-field="month">月份</th><th class="n" data-field="impr_search">搜尋曝光</th><th class="n" data-field="impr_maps">地圖曝光</th><th class="n" data-field="impr_total">曝光合計</th><th class="n" data-field="website">網站點擊</th><th class="n" data-field="calls">撥打電話</th><th class="n" data-field="directions">規劃路線</th><th class="n" data-field="actions">互動合計</th><th class="n" data-field="messaging_clicks">訊息按鈕點擊</th><th class="n" data-field="bookings">預約</th><th data-field="note">備註</th></tr></thead><tbody data-draw="t_gbp_monthly"></tbody></table></div>
+      <p class="tk-muted">互動合計＝網站點擊＋撥打電話＋規劃路線。已發布的日子 Google 沒給數字＝0（Google 的定義）；最近幾天還沒發布完整的不算。訊息按鈕點擊計算訪客按下聊天或簡訊按鈕的次數。「—」表示 Google 未提供該月或該指標的資料。</p>
+      <h3 id="gbp-keywords">發現關鍵字（<span data-draw="cell" data-source="gbp_keywords" data-field="kw_month" data-row="0">—</span>，曝光最多的前 30 個）</h3>
+      <p class="tk-muted">大家在 Google 打了什麼字時看到<span data-draw="cell" data-source="site_info" data-field="business_label" data-row="0">診所</span>卡片。「少於 15」是 Google 只給門檻、不給精確數字。這份清單只反映已經找到我們的人打的字，不代表整體需求；也可能出現同業（別家）的名字。Google 的月資料約延遲一個月，所以這裡是最新有資料的月份，對照它的前一個月（<span data-draw="cell" data-source="gbp_keywords" data-field="prev_month" data-row="0">—</span>），變化用日均比。</p>
+      <div class="tk-scroll"><table data-source="gbp_keywords" data-row-key="site,keyword"><thead><tr><th class="n" data-field="rank">名次</th><th data-field="keyword">關鍵字</th><th class="n" data-field="impr_text">當月曝光</th><th class="n" data-field="prev_text">前一個月</th><th class="n" data-field="change">日均變化</th><th data-field="brand">品牌字</th></tr></thead><tbody data-draw="t_gbp_keywords"></tbody></table></div>
+      <h3 id="gbp-reviews">評論</h3>
+      <p class="tk-muted">只放彙總數字，不放評論者與評論內文。讀取日 <span data-draw="cell" data-source="gbp_reviews" data-field="as_of" data-row="0">—</span>。</p>
+      <div class="tk-grid" id="gbp-review-cards">
+        <div class="tk-card"><div class="tk-lab">評論總則數</div><div class="tk-big"><span data-draw="cell" data-source="gbp_reviews" data-field="total" data-row="0" data-fmt="int">—</span></div></div>
+        <div class="tk-card"><div class="tk-lab">平均星等</div><div class="tk-big"><span data-draw="cell" data-source="gbp_reviews" data-field="avg_rating" data-row="0" data-fmt="num">—</span></div><div class="tk-muted">Google 顯示的數字</div></div>
+        <div class="tk-card"><div class="tk-lab">近 <span data-draw="cell" data-source="gbp_reviews" data-field="recent_months" data-row="0" data-fmt="int">—</span> 個月內還沒回覆</div><div class="tk-big"><span data-draw="cell" data-source="gbp_reviews" data-field="unreplied_recent" data-row="0" data-fmt="int">—</span></div><div class="tk-muted">其中有文字的 <span data-draw="cell" data-source="gbp_reviews" data-field="unreplied_recent_text" data-row="0" data-fmt="int">—</span> 則。只算 <span data-draw="cell" data-source="gbp_reviews" data-field="recent_since" data-row="0">—</span> 之後留下的 <span data-draw="cell" data-source="gbp_reviews" data-field="recent_total" data-row="0" data-fmt="int">—</span> 則評論；更早的不需要回覆。</div></div>
+        <div class="tk-card"><div class="tk-lab">累計還沒回覆（參考）</div><div class="tk-big"><span data-draw="cell" data-source="gbp_reviews" data-field="unreplied" data-row="0" data-fmt="int">—</span></div><div class="tk-muted">其中有文字的 <span data-draw="cell" data-source="gbp_reviews" data-field="unreplied_text" data-row="0" data-fmt="int">—</span> 則（其餘只給星等）。大多是舊評論，不是待辦。</div></div>
+        <div class="tk-card"><div class="tk-lab">星等分布</div><div class="tk-muted tk-num">5 星 <span data-draw="cell" data-source="gbp_reviews" data-field="star5" data-row="0" data-fmt="int">—</span>・4 星 <span data-draw="cell" data-source="gbp_reviews" data-field="star4" data-row="0" data-fmt="int">—</span>・3 星 <span data-draw="cell" data-source="gbp_reviews" data-field="star3" data-row="0" data-fmt="int">—</span>・2 星 <span data-draw="cell" data-source="gbp_reviews" data-field="star2" data-row="0" data-fmt="int">—</span>・1 星 <span data-draw="cell" data-source="gbp_reviews" data-field="star1" data-row="0" data-fmt="int">—</span></div></div>
+      </div>
+      <h3 id="gbp-reviews-monthly">每月新增評論</h3>
+      <p class="tk-muted">依評論第一次留下的時間分月；評論者事後修改不會換月份。</p>
+      <div class="tk-scroll"><table data-source="gbp_reviews_monthly" data-row-key="site,month"><thead><tr><th data-field="month">月份</th><th class="n" data-field="new_reviews">新增評論</th><th class="n" data-field="avg_star">該月平均星等</th><th class="n" data-field="unreplied">其中還沒回覆</th></tr></thead><tbody data-draw="t_gbp_reviews_monthly"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ⑤ AI 搜尋 -->
+  <section class="tk-sec" id="ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+    <h2 id="ai-head">AI 搜尋：Google 的 AI 摘要、AI 模式與 AI 助理</h2>
+    <p>Google 搜尋結果最上面常有一段 AI 寫的回答（AI 摘要），回答裡會附來源連結。被引用代表 Google 認為內容可信，但很多人看完摘要就不點進來了。這一頁看我們被 AI 引用多少、有沒有人點，以及從 ChatGPT 等 AI 助理點進來的人。</p>
+    <div class="tk-box tk-guard" id="ai-date">
+      <p><b>這一塊靠手動匯出，不會自己更新：</b><span data-draw="cell" data-source="run_info" data-field="export_text" data-row="0">—</span>。資料來自 Search Console 的「生成式 AI 成效報表」，只算 Google 搜尋的 AI 摘要＋AI 模式，是整體成效的一部分（不能跟整體相加），也沒有查詢字詞與排名。目前接起來的每日資料涵蓋 <b data-draw="cell" data-source="ai_summary" data-field="series_start" data-row="0">—</b>～<b data-draw="cell" data-source="ai_summary" data-field="series_end" data-row="0">—</b>（共 <span data-draw="cell" data-source="ai_summary" data-field="n_files" data-row="0" data-fmt="int">—</span> 份匯出檔）。</p>
+      <p>最新匯出檔的資料最後一天是 <b data-draw="cell" data-source="ai_summary" data-field="latest_end" data-row="0">—</b>，到這次更新已經 <b data-draw="cell" data-source="ai_summary" data-field="age_days" data-row="0" data-fmt="int">—</b> 天（超過 <span data-draw="cell" data-source="ai_summary" data-field="stale_days" data-row="0" data-fmt="int">—</span> 天會提醒）。</p>
+      <p id="ai-stale-warn" class="tk-bad" hidden><b>該匯出新的了。</b></p>
+      <p class="tk-muted">匯出步驟：Search Console → 成效 → 生成式 AI → 期間選 3 個月 → 匯出 → 下載 Excel → 放進專案的 ai_exports/ 資料夾。沒有新檔時儀表板沿用舊檔。較長期間（例如 12 個月）的匯出檔只用來補每日歷史，逐頁表仍用期間最接近三個月的那一份。</p>
+      <p class="tk-muted">背景：這份報表只能從 Search Console 介面手動匯出，目前沒有 API；每次更新會讀一次 Search Console API 的公開規格，偵測有沒有開放新的資料類型（結果見下一行）。</p>
+      <p id="api-new" hidden><b>Google 的 API 多了新的類型：<span data-draw="cell" data-source="api_watch" data-field="new_values" data-row="0">—</span>，生成式 AI 資料可能可以自動抓了，可以考慮改成自動抓。</b></p>
+      <p id="api-none" class="tk-muted" hidden>API 尚未開放這份資料（上次檢查：<span data-draw="cell" data-source="api_watch" data-field="checked_at" data-row="0">—</span>）。</p>
+      <p id="api-unchecked" class="tk-muted" hidden>API 開放偵測：這次沒檢查到（<span data-draw="cell" data-source="api_watch" data-field="checked_at" data-row="0">—</span>），下次更新會再查。</p>
+    </div>
+    <details id="ai-files-box">
+      <summary>ai_exports/ 裡的匯出檔（依檔名前綴分站；不認得的略過）</summary>
+      <div class="tk-scroll"><table data-source="ai_files" data-row-key="site,file"><thead><tr><th data-field="file">檔名</th><th data-field="site">站台</th><th data-field="status">處理</th></tr></thead><tbody data-draw="t_ai_files"></tbody></table></div>
+    </details>
+    <h3 id="ai-lm">上個月（<span data-draw="cell" data-source="ai_summary" data-field="month" data-row="0">—</span>）AI 佔比</h3>
+    <p class="tk-muted" id="ai-cover">AI 資料涵蓋 <b data-draw="cell" data-source="ai_summary" data-field="cover_start" data-row="0">—</b> 到 <b data-draw="cell" data-source="ai_summary" data-field="cover_end" data-row="0">—</b>，缺 <b data-draw="cell" data-source="ai_summary" data-field="days_missing" data-row="0" data-fmt="int">—</b> 天；整體點擊與曝光只用完全相同的那些日期去比。</p>
+    <p class="tk-muted" id="ai-off" hidden><b>這一站沒有設定 ai_export_prefix，不匯入生成式 AI 成效報表。</b>和報表有關的數字（AI 佔比、逐月、逐頁型態）留空；排名前面但點閱率特別低的查詢、AI 助理來源照常。</p>
+    <p class="tk-bad" id="ai-no-lm" hidden>匯出檔裡還沒有上個月的資料，下面上個月的數字是空的；請匯出新的一份。</p>
+    <div class="tk-grid" id="ai-kpis">
+      <div class="tk-card" id="ai-click-share"><div class="tk-lab">AI 佔搜尋點擊</div><div class="tk-big"><span data-draw="cell" data-source="ai_summary" data-field="ai_click_share" data-row="0" data-fmt="pct1">—</span></div><div class="tk-muted">AI 點擊 <span data-draw="cell" data-source="ai_summary" data-field="ai_clicks" data-row="0" data-fmt="int">—</span>／全部 <span data-draw="cell" data-source="ai_summary" data-field="total_clicks" data-row="0" data-fmt="int">—</span></div></div>
+      <div class="tk-card" id="ai-impr-share"><div class="tk-lab">AI 佔搜尋曝光</div><div class="tk-big"><span data-draw="cell" data-source="ai_summary" data-field="ai_impr_share" data-row="0" data-fmt="pct1">—</span></div><div class="tk-muted">AI 曝光 <span data-draw="cell" data-source="ai_summary" data-field="ai_impr" data-row="0" data-fmt="int">—</span>／全部 <span data-draw="cell" data-source="ai_summary" data-field="total_impr" data-row="0" data-fmt="int">—</span></div></div>
+      <div class="tk-card" id="ai-ctr"><div class="tk-lab">AI 點閱率</div><div class="tk-big"><span data-draw="cell" data-source="ai_summary" data-field="ai_ctr" data-row="0" data-fmt="pct">—</span></div><div class="tk-muted">同日期全部搜尋 <span data-draw="cell" data-source="ai_summary" data-field="total_ctr" data-row="0" data-fmt="pct">—</span></div></div>
+    </div>
+    <h3 id="ai-monthly">逐月 AI 佔點擊與佔曝光</h3>
+    <p class="tk-muted">每個有資料的月份一筆；月份沒涵蓋全月時，表裡寫出缺幾天（缺天多的月份只當參考）。</p>
+    <div class="tk-chart" data-source="ai_monthly" data-draw="mchart"></div>
+    <div class="tk-scroll"><table data-source="ai_monthly" data-row-key="site,month"><thead><tr><th data-field="month">月份</th><th data-field="start">從</th><th data-field="end">到</th><th class="n" data-field="days_missing">缺幾天</th><th class="n" data-field="ai_click_share">AI 佔點擊</th><th class="n" data-field="ai_impr_share">AI 佔曝光</th><th class="n" data-field="ai_ctr">AI 點閱率</th><th class="n" data-field="ai_clicks">AI 點擊</th><th class="n" data-field="total_clicks">全部點擊</th></tr></thead><tbody data-draw="t_ai_monthly"></tbody></table></div>
+
+    <h3 id="ai-pages">逐頁型態（只列 AI 曝光 ≥ <span data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_pages.min_ai_impr" data-fmt="thr">—</span> 的頁）</h3>
+    <p class="tk-muted">只用期間最接近查詢期間（預設最近三個完整月）的那一份匯出檔（<span data-draw="cell" data-source="ai_summary" data-field="file" data-row="0">—</span>，期間 <span data-draw="cell" data-source="ai_summary" data-field="file_start" data-row="0">—</span>～<span data-draw="cell" data-source="ai_summary" data-field="file_end" data-row="0">—</span>）的「網頁」工作表，並用同期間的整體逐頁數字對照。「被 AI 引用，也有人點」＝AI 點閱率 ≥ <span data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_pages.good_ctr" data-fmt="thr">—</span>；「被 AI 引用，幾乎沒人點」＝AI 點閱率 &lt; <span data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_pages.poor_ctr" data-fmt="thr">—</span>；「傳統曝光大，但 AI 很少帶到」＝AI 曝光佔該頁曝光 &lt; <span data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_pages.low_ai_share" data-fmt="thr">—</span>（這一型優先判定）。同期間 Search Console 逐頁結果沒有列出的頁（Google 按頁查詢可能省略資料），該頁整體曝光與 AI 佔比顯示「—」（無法核對），只照 AI 點閱率分型，不會判成「傳統曝光大，但 AI 很少帶到」。</p>
+    <p class="tk-bad" id="ai-page-cap" hidden>這份匯出檔的「網頁」工作表有 <span data-draw="cell" data-source="ai_summary" data-field="page_rows" data-row="0" data-fmt="int">—</span> 列，已達 Search Console 匯出的 1,000 列上限：表裡沒有列出的頁無法核對（不是 0 次），那些頁的 AI 佔比顯示「—」，改寫候選也不會用它排除 AI 摘要的影響。</p>
+    <p class="tk-bad" id="ai-page-overlap" hidden>這份匯出檔的期間和本期查詢期間只重疊 <span data-draw="cell" data-source="ai_summary" data-field="page_overlap_days" data-row="0" data-fmt="int">—</span> 天（不到這份匯出檔或本期查詢期間較短者的一半）：下面的逐頁型態只供參考，不用來判斷本期，改寫原因、加強導流（AI 摘要）與 AI 摘要的行動卡都不會用它。要用逐頁 AI 數字，請匯出涵蓋最近幾個完整月的報表。</p>
+    <p class="tk-bad" id="ai-page-nocur" hidden>本期查詢期間內全站沒有 AI 曝光（匯出檔的每日數列在這段期間全是 0），逐頁佔比來自其他月份，不用來判斷本期：下面的逐頁型態只供參考，改寫原因、加強導流（AI 摘要）與 AI 摘要的行動卡都不會用它。</p>
+    <p class="tk-muted">「網頁」工作表的加總可能比上面的逐月合計還多：同一則 AI 回答常同時引用同一個網站的好幾頁，每一頁都各記一次，屬正常。</p>
+    <p>
+      <label for="ai-kind" class="tk-muted">只看：</label>
+      <select class="dash-select" id="ai-kind" aria-label="只看哪一種型態">
+        <option value="">全部型態</option>
+        <option value="被 AI 引用，也有人點">被 AI 引用，也有人點</option>
+        <option value="被 AI 引用，幾乎沒人點">被 AI 引用，幾乎沒人點</option>
+        <option value="傳統曝光大，但 AI 很少帶到">傳統曝光大，但 AI 很少帶到</option>
+        <option value="介於中間">介於中間</option>
+      </select>
+    </p>
+    <div class="tk-scroll"><table data-source="ai_pages" data-row-key="site,page"><thead><tr><th data-field="title">頁面</th><th data-field="kind">型態</th><th class="n" data-field="ai_impr">AI 曝光</th><th class="n" data-field="ai_clicks">AI 點擊</th><th class="n" data-field="ai_ctr">AI 點閱率</th><th class="n" data-field="page_impr">該頁整體曝光</th><th class="n" data-field="ai_impr_share">AI 佔該頁曝光</th><th class="n" data-field="ai_click_share">AI 佔該頁點擊</th><th data-field="status">狀態</th></tr></thead><tbody data-draw="t_ai_pages"></tbody></table></div>
+
+    <h3 id="rec-traffic-ai">搜尋點擊一半以上來自 AI 摘要的頁</h3>
+    <p class="tk-muted">期間：逐頁表那份匯出檔 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=ai_file">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=ai_file">—</span>，對照同期間的整體搜尋點擊。這些頁的讀者多半先在 AI 摘要看過重點才點進來；方向是首屏放結論與下一步入口。</p>
+    <p class="tk-thr">門檻：AI 點擊佔該頁搜尋點擊 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=traffic.ai_click_share_min" data-fmt="thr">—</b>、該頁搜尋點擊 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=traffic.min_gsc_clicks" data-fmt="thr">—</b>。</p>
+    <div class="tk-cards" data-source="rec_traffic_ai" data-draw="c_traffic_ai"></div>
+
+    <h3 id="alert-aicited">排名前面但點閱率特別低的查詢</h3>
+    <p class="tk-muted">期間：<span data-draw="cell" data-source="periods" data-field="start" data-where="id=q3">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=q3">—</span>。排名很前面、點閱率卻特別低，<b>可能是被搜尋結果版面吃掉點擊</b>（AI 摘要、精選摘要、地圖包、影片等）。這裡的排名、曝光、點閱率都來自一般搜尋，分辨不出是哪一種版面，也不能證明被 AI 引用；<b>請實際搜尋看看</b>。這些詞預設不算進「本站同排名點閱率」的基準（離群值；設定檔 thresholds.ai_cited.exclude_from_baseline 可關掉），但頁面照樣會列進改寫候選，只在卡片上標註。</p>
+    <p class="tk-thr">門檻：平均排名 ≤ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_cited.max_pos" data-fmt="thr">—</b>、點閱率 &lt; <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_cited.max_ctr" data-fmt="thr">—</b>、曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=ai_cited.min_impr" data-fmt="thr">—</b>。</p>
+    <div class="tk-scroll"><table data-source="alert_aicited" data-row-key="site,query"><thead><tr><th data-field="query">查詢</th><th class="n" data-field="impr">曝光</th><th class="n" data-field="clicks">點擊</th><th class="n" data-field="ctr">點閱率</th><th class="n" data-field="pos">平均排名</th><th data-field="page">主要頁面</th></tr></thead><tbody data-draw="t_aicited"></tbody></table></div>
+
+    <h3 id="ai-src">AI 助理來源（上個月，GA4）</h3>
+    <p class="tk-muted">從 ChatGPT、Gemini、Perplexity 等 AI 助理的回答點連結進到網站的工作階段（一次造訪算一個）。</p>
+    <div class="tk-scroll"><table data-source="ai_sources" data-row-key="site,source"><thead><tr><th data-field="source">來源</th><th class="n" data-field="sessions">工作階段</th></tr></thead><tbody data-draw="t_ai_sources"></tbody></table></div>
+  </section>
+
+  <!-- ⑥ 明細 -->
+  <section class="tk-sec" id="detail" role="tabpanel" aria-labelledby="tab-detail" hidden>
+    <h2 id="detail-head">明細</h2>
+    <p class="tk-muted">原本報表的所有數字與規則卡片都在這裡，按主題收合。點標題展開。</p>
+
+    <details id="d-now">
+      <summary>現況指標卡片：上個月對前一個月（搜尋點擊、曝光、點閱率、排名、轉換點擊…），以及各資料來源的資料日期</summary>
+      <p class="tk-lead" id="takeaway">上個月搜尋點擊 <b data-draw="cell" data-source="kpi" data-field="cur" data-where="id=clicks" data-fmt="int">—</b> 次（<span data-draw="delta" data-source="kpi" data-field="change" data-where="id=clicks">—</span>），曝光 <b data-draw="cell" data-source="kpi" data-field="cur" data-where="id=impr" data-fmt="int">—</b> 次（<span data-draw="delta" data-source="kpi" data-field="change" data-where="id=impr">—</span>）；<span data-draw="cell" data-source="site_info" data-field="conversion_desc" data-row="0">主要轉換點擊</span> <b data-draw="cell" data-source="kpi" data-field="cur" data-where="id=line" data-fmt="int">—</b> 次（上面選的這一站）。</p>
+      <p id="windows">上個月＝<b data-draw="cell" data-source="periods" data-field="start" data-where="id=lm">—</b>～<b data-draw="cell" data-source="periods" data-field="end" data-where="id=lm">—</b>（<span data-draw="cell" data-source="periods" data-field="days" data-where="id=lm" data-fmt="int">—</span> 天）；前一個月＝<b data-draw="cell" data-source="periods" data-field="start" data-where="id=pm">—</b>～<b data-draw="cell" data-source="periods" data-field="end" data-where="id=pm">—</b>（<span data-draw="cell" data-source="periods" data-field="days" data-where="id=pm" data-fmt="int">—</span> 天）。兩個月天數不同，漲跌一律用「日均」比。</p>
+      <p class="tk-muted">搜尋數字來自 Search Console（各站用哪個資源，見下方「各資料來源的資料日期」）；工作階段與點擊來自 GA4，可在設定檔用 ga4_exclude_countries 排除特定國家（多為機器流量），這一站排除哪些見下方 GA4 那一列。</p>
+      <div class="tk-grid" id="kpis" data-source="kpi" data-draw="kpis"></div>
+      <p class="tk-muted" id="brand-note">品牌字＝Google 的判定（<span data-draw="cell" data-source="brand_method" data-field="api_branded" data-row="0" data-fmt="int">—</span> 個查詢），再加上含「<span data-draw="cell" data-source="brand_method" data-field="regex" data-row="0">—</span>」字樣的查詢（共 <span data-draw="cell" data-source="brand_method" data-field="regex_added" data-row="0" data-fmt="int">—</span> 個）。非品牌點擊與曝光已扣掉這些查詢。</p>
+      <p class="tk-muted">數字小（例如個位數）時，百分比變化會很誇張，只當參考。點閱率的變化以「百分點」表示；平均排名變小代表變好。</p>
+      <p class="tk-muted" data-show-if="has_sister_sessions" hidden>「進到<span data-draw="cell" data-source="site_info" data-field="sister_sessions_label" data-row="0">—</span>」的數字靠那個網站自己的 GA4 記錄的來源／媒介（設定檔 sister_sessions）。</p>
+      <p class="tk-muted" data-show-if="has_sister_link" hidden>「點到<span data-draw="cell" data-source="site_info" data-field="sister_link_label" data-row="0">—</span>」的數字是本站頁面上點出去的次數（設定檔 sister_link）。</p>
+      <p class="tk-muted" data-show-if="has_inbound" hidden>轉入的工作階段是本站 GA4 上來源符合設定檔 inbound 的工作階段（<span data-draw="cell" data-source="site_info" data-field="inbound_label" data-row="0">—</span>）。</p>
+      <h3 id="dates">各資料來源的資料日期</h3>
+      <div class="tk-scroll"><table data-source="sources" data-row-key="site,id"><thead><tr><th data-field="label">資料</th><th data-field="start">從</th><th data-field="end">到</th><th data-field="note">說明</th></tr></thead><tbody data-draw="t_sources"></tbody></table></div>
+    </details>
+
+    <details id="d-monthly">
+      <summary>月趨勢表：每月搜尋點擊、曝光、點閱率、排名、非品牌點擊、AI 助理、轉換點擊</summary>
+      <p class="tk-muted">期間 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=months">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=months">—</span>，每個日曆月一列，到上個月為止。算法和「現況」完全相同（品牌字判定、GA4 只算本站主機、排除設定檔指定的國家）。資料來源還沒開始記錄的月份顯示「—」，不是 0；只有部分天數的月份在備註寫明。圖在「為什麼變了」分頁的「趨勢」。</p>
+      <div class="tk-scroll"><table data-source="monthly" data-row-key="site,month"><thead><tr><th data-field="month">月份</th><th class="n" data-field="clicks">搜尋點擊</th><th class="n" data-field="impr">搜尋曝光</th><th class="n" data-field="ctr">點閱率</th><th class="n" data-field="pos">平均排名</th><th class="n" data-field="nb_clicks">非品牌點擊</th><th class="n" data-field="ai_sessions">AI 助理工作階段</th><th class="n" data-field="line_clicks">轉換點擊</th><th data-field="note">備註</th></tr></thead><tbody data-draw="t_monthly"></tbody></table></div>
+    </details>
+
+    <details id="ga">
+      <summary>GA4 流量總覽：所有來源的流量（每月、管道、到達頁、裝置）</summary>
+      <p>搜尋相關的數字只看 Google 搜尋；這一節看的是<b>所有來源</b>（搜尋、直接輸入網址、社群、其他網站的連結、AI 助理……）進到網站的流量，資料來自 GA4。<b>工作階段＝一次造訪</b>：同一個人隔一段時間再來，算兩次。</p>
+      <p class="tk-muted">篩選和現況相同：只算本站主機，排除設定檔 ga4_exclude_countries 指定的國家（多為機器流量）。GA4 的工作階段是估算值，同一個月按管道、裝置或到達頁拆開再加總，和不拆的總數會差 1～4%，屬正常。</p>
+      <h3 id="ga-monthly">每月整體流量</h3>
+      <p class="tk-muted">期間 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=months">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=months">—</span>，每個日曆月一列。GA4 還沒開始記錄的月份顯示「—」，不是 0；只有部分天數或有缺資料的月份在備註寫明。</p>
+      <div id="ga-monthly-sessions"><h3>工作階段（每月）</h3><div class="tk-chart" data-source="ga_monthly" data-draw="gmchart" data-field="sessions" data-name="工作階段" data-daily="daily_sessions"></div></div>
+      <div class="tk-scroll"><table data-source="ga_monthly" data-row-key="site,month"><thead><tr><th data-field="month">月份</th><th class="n" data-field="sessions">工作階段</th><th class="n" data-field="daily_sessions">日均</th><th class="n" data-field="users">使用者</th><th class="n" data-field="new_users">新使用者</th><th class="n" data-field="engaged_rate">互動工作階段比例</th><th class="n" data-field="avg_engage_sec">平均互動時間</th><th data-field="note">備註</th></tr></thead><tbody data-draw="t_ga_monthly"></tbody></table></div>
+      <p class="tk-muted">使用者＝該月不重複的人數，各月不能相加。互動工作階段＝停留超過 10 秒、看了 2 頁以上，或有轉換事件的造訪。平均互動時間＝網頁在畫面前景的總時間 ÷ 工作階段。</p>
+      <h3 id="ga-channels">流量管道：上個月對前一個月</h3>
+      <p class="tk-muted">上個月 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=lm">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=lm">—</span>，前一個月 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=pm">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=pm">—</span>。管道是 GA4 的預設分類。「AI 助理」是來源屬於 ChatGPT、Gemini、Perplexity、Copilot、Claude 等清單的工作階段，已從原本所屬的管道扣掉（數字和「AI 搜尋」分頁的 AI 助理來源相同），所以各列加總＝這張表的整體。變化用日均比。</p>
+      <div class="tk-scroll"><table data-source="ga_channels" data-row-key="site,channel"><thead><tr><th data-field="channel">管道</th><th class="n" data-field="sessions_cur">上個月工作階段</th><th class="n" data-field="share_cur">佔比</th><th class="n" data-field="sessions_prev">前一個月工作階段</th><th class="n" data-field="daily_change">日均變化</th><th data-field="note">說明</th></tr></thead><tbody data-draw="t_ga_channels"></tbody></table></div>
+      <h3 id="ga-landing">到達頁排行（上個月，工作階段最多的前 20 頁）</h3>
+      <p class="tk-muted">到達頁＝一次造訪的第一頁。網址已去掉查詢字串與 #、解碼成中文後合併。轉換點擊是這一頁上被點的次數（和「加強導流」同一套算法），不限於從這頁進站的造訪。</p>
+      <div class="tk-scroll"><table data-source="ga_landing" data-row-key="site,page"><thead><tr><th class="n" data-field="rank">名次</th><th data-field="title">頁面</th><th data-field="page">路徑</th><th class="n" data-field="sessions">工作階段</th><th class="n" data-field="share">佔比</th><th class="n" data-field="engaged_rate">互動比例</th><th class="n" data-field="line_clicks">轉換點擊</th></tr></thead><tbody data-draw="t_ga_landing"></tbody></table></div>
+      <h3 id="ga-devices">裝置（上個月）</h3>
+      <div class="tk-scroll"><table data-source="ga_devices" data-row-key="site,device"><thead><tr><th data-field="device">裝置</th><th class="n" data-field="sessions">工作階段</th><th class="n" data-field="share">佔比</th></tr></thead><tbody data-draw="t_ga_devices"></tbody></table></div>
+    </details>
+
+    <details id="recs">
+      <summary>規則卡片原稿：改寫候選、提高曝光、加強導流、從其他站轉入、轉換點擊逐月（行動清單就是從這些合成的）</summary>
+      <p>每一列是一頁（或一個查詢），附證據數字、命中的規則與建議方向。<b>只給方向，不寫改寫內文。</b>查詢層級的規則用<span data-draw="cell" data-source="periods" data-field="label" data-where="id=q3">最近三個完整月</span>（<b data-draw="cell" data-source="periods" data-field="start" data-where="id=q3">—</b>～<b data-draw="cell" data-source="periods" data-field="end" data-where="id=q3">—</b>）的資料，因為一個月的點擊太少。</p>
+      <p class="tk-muted" data-show-if="group_theme" hidden>這一站的「改寫候選」「提高曝光」先依主題彙總（主題用設定檔 theme_sets 的詞家族歸類），再列主題底下的查詢；兩者都只看非品牌查詢。</p>
+      <p class="tk-muted" data-show-if="!group_theme" hidden>這一站的「改寫候選」「提高曝光」以頁面為單位，只看非品牌查詢。</p>
+      <h3 id="counts">這一期各類命中幾列</h3>
+      <p class="tk-muted">被設定檔 page_note_patterns 標成降級（demote）的頁一律排在各表最後；備註說明寫在那一條規則裡。</p>
+      <div class="tk-scroll"><table data-source="rule_counts" data-row-key="site,key"><thead><tr><th data-field="category">類別</th><th class="n" data-field="hits">命中</th><th class="n" data-field="demoted">其中被降級</th></tr></thead><tbody data-draw="t_counts"></tbody></table></div>
+
+      <h3 id="rec-rewrite">1. 改寫候選：提高點閱</h3>
+      <p class="tk-muted">期間：<span data-draw="cell" data-source="periods" data-field="start" data-where="id=q3">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=q3">—</span>。找「排名不差、曝光很多，點閱率卻明顯低於本站同排名水準」的頁。期望點閱率是用本站自己的查詢資料、按排名 1–10 分組算出來的（先排除機器查詢，以及預設排除的「排名前面但點閱率特別低」的查詢，也扣掉這一頁自己；這頁自己的這類查詢照樣算進來），所以「估計少掉的點擊」是<b>估計</b>，不是實際損失。若這頁的曝光有一大半來自 AI 摘要、AI 點閱率又很低，原因會標「AI 摘要已回答」，不算標題的問題；若主要查詢是排名很前面、點閱率卻極低的大詞，會標「要看搜尋結果頁版面」，需要人工截圖確認。AI 佔比用逐頁表那份匯出檔的期間（<span data-draw="cell" data-source="periods" data-field="start" data-where="id=ai_file">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=ai_file">—</span>）。</p>
+      <p class="tk-thr">門檻：查詢期間頁面曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.min_page_impr" data-fmt="thr">—</b>、平均排名 ≤ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.max_page_position" data-fmt="thr">—</b>、實際點閱率 ≤ 期望值的 <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.ctr_ratio_max" data-fmt="thr">—</b>、估計少掉 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.min_missing_clicks" data-fmt="thr">—</b> 次；「AI 摘要已回答」＝AI 佔曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.ai_impr_share_min" data-fmt="thr">—</b> 且 AI 點閱率 &lt; <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.ai_ctr_max" data-fmt="thr">—</b>；「看版面」＝主要查詢排名 ≤ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.serp_check_max_pos" data-fmt="thr">—</b>、曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.serp_check_min_impr" data-fmt="thr">—</b>、點閱率 &lt; <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=rewrite.serp_check_max_ctr" data-fmt="thr">—</b>。</p>
+      <div class="tk-cards" data-source="rec_rewrite" data-draw="c_rewrite"></div>
+
+      <h3 id="rec-impr">2. 提高曝光：排在第 8～20 名的查詢</h3>
+      <p class="tk-muted">期間：<span data-draw="cell" data-source="periods" data-field="start" data-where="id=q3">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=q3">—</span>。這些查詢已經有曝光、但多半在第一頁底部或第二頁；依頁面分組、按曝光排序。方向是補強內容與內部連結。</p>
+      <p class="tk-thr">門檻：查詢平均排名 <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=raise_impr.pos_min" data-fmt="thr">—</b>～<b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=raise_impr.pos_max" data-fmt="thr">—</b>、查詢期間曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=raise_impr.min_impr" data-fmt="thr">—</b>，排除機器查詢。</p>
+      <div class="tk-cards" data-source="rec_impr" data-draw="c_impr"></div>
+
+      <h3 id="rec-traffic">3. 加強導流</h3>
+      <p class="tk-muted">期間：上個月 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=lm">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=lm">—</span>（GA4）。導流的主指標是「<span data-draw="cell" data-source="site_info" data-field="conversion_desc" data-row="0">主要轉換點擊</span>」。若月中才開始記錄轉換，工作階段門檻、點擊率與效益估算都從開始記錄當天算起。</p>
+      <p class="tk-thr" data-show-if="mode_source" hidden>內容站模式（traffic_mode＝source）：列出有人看、但沒有任何 <span data-draw="cell" data-source="site_info" data-field="conversion_label" data-row="0">轉換點擊</span>，也沒有點到姊妹站（設定檔 sister_link）的頁。門檻：可量測期間的工作階段 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=traffic.min_sessions" data-fmt="thr">—</b>，且 <span data-draw="cell" data-source="site_info" data-field="conversion_label" data-row="0">轉換點擊</span>＋姊妹站點擊＝0。</p>
+      <p class="tk-thr" data-show-if="mode_destination" hidden>官網模式（traffic_mode＝destination）：列出工作階段多、但轉換點擊率（<span data-draw="cell" data-source="site_info" data-field="conversion_label" data-row="0">轉換點擊</span> ÷ 工作階段）明顯低於全站的頁。門檻：可量測期間的工作階段 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=traffic.min_sessions" data-fmt="thr">—</b>，點擊率低於全站的 <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=traffic.line_rate_ratio_max" data-fmt="thr">—</b>。</p>
+      <div class="tk-cards" data-source="rec_traffic" data-draw="c_traffic"></div>
+      <div data-show-if="has_inbound" hidden id="inbound-box">
+        <h3 id="inbound">從姊妹站轉入（<span data-draw="cell" data-source="site_info" data-field="inbound_label" data-row="0">—</span>；上個月對前一個月）</h3>
+        <div class="tk-scroll"><table data-source="inbound" data-row-key="site,source"><thead><tr><th data-field="source">來源／媒介</th><th class="n" data-field="sessions_cur">上個月</th><th class="n" data-field="sessions_prev">前一個月</th></tr></thead><tbody data-draw="t_inbound"></tbody></table></div>
+      </div>
+      <div data-show-if="mode_destination" hidden id="line-monthly-box">
+        <h3 id="line-monthly">全站轉換點擊，逐月</h3>
+        <div class="tk-scroll"><table data-source="line_monthly" data-row-key="site,month"><thead><tr><th data-field="month">月份</th><th class="n" data-field="line_clicks">轉換點擊</th><th class="n" data-field="daily">日均</th><th data-field="gap_note">備註</th></tr></thead><tbody data-draw="t_line_monthly"></tbody></table></div>
+      </div>
+      <h3 id="line-pages">參考：上個月有導流點擊的頁</h3>
+      <div class="tk-scroll"><table data-source="line_pages" data-row-key="site,page"><thead><tr><th data-field="title">頁面</th><th class="n" data-field="line_clicks">轉換點擊</th><th class="n" data-field="sister_clicks">點到姊妹站</th><th class="n" data-field="sessions">工作階段</th></tr></thead><tbody data-draw="t_line_pages"></tbody></table></div>
+    </details>
+
+    <details id="alerts">
+      <summary>警示原稿：點擊衰退、同一查詢出現多個自家網址（互搶）、疑似機器查詢</summary>
+      <h3 id="alert-decline">點擊衰退（上個月對前一個月，用日均比）</h3>
+      <p class="tk-muted">上個月 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=lm">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=lm">—</span> 對前一個月 <span data-draw="cell" data-source="periods" data-field="start" data-where="id=pm">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=pm">—</span>。附排名與曝光的變化，用來分辨是「排名退」，還是推定「可能是需求變少」（只是推定，要人工用搜尋趨勢確認）。</p>
+      <p class="tk-thr">門檻：日均點擊降幅 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=decline.drop_pct" data-fmt="thr">—</b>，且換算整月少 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=decline.min_drop" data-fmt="thr">—</b> 次；排名變差 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=decline.rank_worse" data-fmt="thr">—</b> 名算「排名退」；日均曝光降 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=decline.impr_drop_pct" data-fmt="thr">—</b>、排名沒退的頁要先查證：流失最多的查詢被同站其他網址或姊妹站接走，判「曝光轉到其他網址」（要先查互搶與網址異動）；這些查詢在所有自家網址合計的曝光也減少，才推定「可能是需求變少」（分不出是搜尋的人變少還是本站在部分搜尋結果版面消失，要人工用 Google 搜尋趨勢確認；行動清單排「低」、不自動先不動）；證據不足判「曝光下降、原因待查」。</p>
+      <div class="tk-cards" data-source="alert_decline" data-draw="c_decline"></div>
+
+      <h3 id="alert-cannibal">同一查詢出現多個自家網址</h3>
+      <p class="tk-muted">期間：<span data-draw="cell" data-source="periods" data-field="start" data-where="id=q3">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=q3">—</span>。用設定檔 gsc_domain_site 的網域資源（含子網域）看。首頁排第一、其他頁排在後面是正常的；要看的是不同網站之間互搶，或沒有明顯贏家的情況。跨站（網址分屬不同網站，例如 www.example.com 與 blog.example.com）排在前面；同站只列沒有明顯贏家的查詢。「別站內部」＝這組網址全部屬於另一站（父網域資源才看得到），只列在這裡當參考，改寫、合併、轉址的待辦交給擁有那些頁面的站，不會出現在這一站的行動清單。品牌字、搜尋運算子（site:）與人名查詢不列。</p>
+      <p class="tk-thr">門檻：每個網址曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=cannibal.min_impr_each" data-fmt="thr">—</b>、網址數 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=cannibal.min_urls" data-fmt="thr">—</b>；同站「沒有明顯贏家」＝排名最好的網址排名 &gt; <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=cannibal.winner_max_pos" data-fmt="thr">—</b>，或它的點擊不到這個查詢總點擊的 <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=cannibal.winner_min_click_share" data-fmt="thr">—</b>。</p>
+      <div class="tk-cards" data-source="alert_cannibal" data-draw="c_cannibal"></div>
+
+      <h3 id="alert-bot">疑似機器查詢</h3>
+      <p class="tk-muted">期間：<span data-draw="cell" data-source="periods" data-field="start" data-where="id=q3">—</span>～<span data-draw="cell" data-source="periods" data-field="end" data-where="id=q3">—</span>。曝光很多、沒有點擊，而且幾乎不是設定檔 bot_home_countries（預設台灣、香港）的人搜的；這些查詢已從上面的建議中排除。</p>
+      <p class="tk-thr">門檻：曝光 ≥ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=bot.min_impr" data-fmt="thr">—</b>、點擊 ≤ <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=bot.max_clicks" data-fmt="thr">—</b>、本地（台灣＋香港等）佔曝光 &lt; <b data-draw="cell" data-source="thresholds" data-field="value" data-where="key=bot.tw_hk_share_max" data-fmt="thr">—</b>。</p>
+      <div class="tk-scroll"><table data-source="alert_bot" data-row-key="site,query"><thead><tr><th data-field="query">查詢</th><th class="n" data-field="impr">曝光</th><th class="n" data-field="clicks">點擊</th><th class="n" data-field="tw_hk_share">本地佔比</th><th data-field="top_countries">主要國家（曝光）</th><th data-field="known">已知</th></tr></thead><tbody data-draw="t_bot"></tbody></table></div>
+    </details>
+
+    <details id="method">
+      <summary>計算方法、本站同排名點閱率、全部門檻（含燈號門檻）、執行資訊</summary>
+      <p class="tk-muted">「上個月」一律指最近一個已結束的日曆月，不管哪一天更新都一樣；月份之間天數不同，所以漲跌用日均比。搜尋總數只用「按日期」加總（按頁加總的曝光會灌水）。網址一律先解碼成中文。帶 # 的網址是頁內跳轉連結：算頁面曝光時排除，點擊併回主網址。日期是太平洋時間，最後 2–3 天是初步數字。頁面標題取自 GA4。</p>
+      <p class="tk-muted" id="run-info">執行資訊：產生時間 <span data-draw="cell" data-source="run_info" data-field="generated" data-row="0">—</span>；更新日 <span data-draw="cell" data-source="run_info" data-field="run_date" data-row="0">—</span>；上個月 <span data-draw="cell" data-source="run_info" data-field="month" data-row="0">—</span>、前一個月 <span data-draw="cell" data-source="run_info" data-field="prev_month" data-row="0">—</span>；<span data-draw="cell" data-source="run_info" data-field="schedule_text" data-row="0">—</span>。</p>
+      <h3>本站同排名點閱率（查詢期間，排除機器查詢；排名前面但點閱率特別低的查詢預設也排除）</h3>
+      <div class="tk-scroll"><table data-source="bucket_ctr" data-row-key="site,bucket"><thead><tr><th data-field="bucket">排名（四捨五入）</th><th class="n" data-field="impr">曝光</th><th class="n" data-field="clicks">點擊</th><th class="n" data-field="ctr">點閱率</th></tr></thead><tbody data-draw="t_bucket"></tbody></table></div>
+      <h3 id="thr">全部門檻（改在設定檔，下次更新生效）</h3>
+      <div class="tk-scroll"><table data-source="thresholds" data-row-key="site,key"><thead><tr><th data-field="group">規則</th><th data-field="name">項目</th><th class="n" data-field="value">門檻</th></tr></thead><tbody data-draw="t_thr"></tbody></table></div>
+    </details>
+  </section>
+</div>
+
+<script>
+// 每個資料集都從同一份更新檔取出自己的那張表
+dash.loader('kpi', {description: '取出更新檔裡的 kpi 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.kpi; if (!t) throw new Error('更新檔裡沒有 kpi 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('periods', {description: '取出更新檔裡的 periods 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.periods; if (!t) throw new Error('更新檔裡沒有 periods 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('sources', {description: '取出更新檔裡的 sources 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.sources; if (!t) throw new Error('更新檔裡沒有 sources 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ai_sources', {description: '取出更新檔裡的 ai_sources 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ai_sources; if (!t) throw new Error('更新檔裡沒有 ai_sources 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('monthly', {description: '取出更新檔裡的 monthly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.monthly; if (!t) throw new Error('更新檔裡沒有 monthly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('weekly', {description: '取出更新檔裡的 weekly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.weekly; if (!t) throw new Error('更新檔裡沒有 weekly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('notes', {description: '取出更新檔裡的 notes 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.notes; if (!t) throw new Error('更新檔裡沒有 notes 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('rule_counts', {description: '取出更新檔裡的 rule_counts 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.rule_counts; if (!t) throw new Error('更新檔裡沒有 rule_counts 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('thresholds', {description: '取出更新檔裡的 thresholds 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.thresholds; if (!t) throw new Error('更新檔裡沒有 thresholds 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('bucket_ctr', {description: '取出更新檔裡的 bucket_ctr 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.bucket_ctr; if (!t) throw new Error('更新檔裡沒有 bucket_ctr 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('rec_rewrite', {description: '取出更新檔裡的 rec_rewrite 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.rec_rewrite; if (!t) throw new Error('更新檔裡沒有 rec_rewrite 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('rec_impr', {description: '取出更新檔裡的 rec_impr 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.rec_impr; if (!t) throw new Error('更新檔裡沒有 rec_impr 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('rec_traffic', {description: '取出更新檔裡的 rec_traffic 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.rec_traffic; if (!t) throw new Error('更新檔裡沒有 rec_traffic 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('rec_traffic_ai', {description: '取出更新檔裡的 rec_traffic_ai 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.rec_traffic_ai; if (!t) throw new Error('更新檔裡沒有 rec_traffic_ai 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('line_pages', {description: '取出更新檔裡的 line_pages 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.line_pages; if (!t) throw new Error('更新檔裡沒有 line_pages 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('alert_decline', {description: '取出更新檔裡的 alert_decline 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.alert_decline; if (!t) throw new Error('更新檔裡沒有 alert_decline 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('alert_cannibal', {description: '取出更新檔裡的 alert_cannibal 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.alert_cannibal; if (!t) throw new Error('更新檔裡沒有 alert_cannibal 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('alert_bot', {description: '取出更新檔裡的 alert_bot 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.alert_bot; if (!t) throw new Error('更新檔裡沒有 alert_bot 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('alert_aicited', {description: '取出更新檔裡的 alert_aicited 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.alert_aicited; if (!t) throw new Error('更新檔裡沒有 alert_aicited 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ai_summary', {description: '取出更新檔裡的 ai_summary 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ai_summary; if (!t) throw new Error('更新檔裡沒有 ai_summary 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('api_watch', {description: '取出更新檔裡的 api_watch 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.api_watch; if (!t) throw new Error('更新檔裡沒有 api_watch 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('run_info', {description: '取出更新檔裡的 run_info 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.run_info; if (!t) throw new Error('更新檔裡沒有 run_info 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ai_monthly', {description: '取出更新檔裡的 ai_monthly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ai_monthly; if (!t) throw new Error('更新檔裡沒有 ai_monthly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ai_files', {description: '取出更新檔裡的 ai_files 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ai_files; if (!t) throw new Error('更新檔裡沒有 ai_files 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('overview', {description: '取出更新檔裡的 overview 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.overview; if (!t) throw new Error('更新檔裡沒有 overview 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('inbound', {description: '取出更新檔裡的 inbound 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.inbound; if (!t) throw new Error('更新檔裡沒有 inbound 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('line_monthly', {description: '取出更新檔裡的 line_monthly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.line_monthly; if (!t) throw new Error('更新檔裡沒有 line_monthly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('brand_method', {description: '取出更新檔裡的 brand_method 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.brand_method; if (!t) throw new Error('更新檔裡沒有 brand_method 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ai_pages', {description: '取出更新檔裡的 ai_pages 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ai_pages; if (!t) throw new Error('更新檔裡沒有 ai_pages 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ga_monthly', {description: '取出更新檔裡的 ga_monthly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ga_monthly; if (!t) throw new Error('更新檔裡沒有 ga_monthly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ga_channels', {description: '取出更新檔裡的 ga_channels 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ga_channels; if (!t) throw new Error('更新檔裡沒有 ga_channels 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ga_landing', {description: '取出更新檔裡的 ga_landing 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ga_landing; if (!t) throw new Error('更新檔裡沒有 ga_landing 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('ga_devices', {description: '取出更新檔裡的 ga_devices 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.ga_devices; if (!t) throw new Error('更新檔裡沒有 ga_devices 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('gbp_monthly', {description: '取出更新檔裡的 gbp_monthly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.gbp_monthly; if (!t) throw new Error('更新檔裡沒有 gbp_monthly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('gbp_kpi', {description: '取出更新檔裡的 gbp_kpi 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.gbp_kpi; if (!t) throw new Error('更新檔裡沒有 gbp_kpi 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('gbp_keywords', {description: '取出更新檔裡的 gbp_keywords 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.gbp_keywords; if (!t) throw new Error('更新檔裡沒有 gbp_keywords 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('gbp_reviews', {description: '取出更新檔裡的 gbp_reviews 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.gbp_reviews; if (!t) throw new Error('更新檔裡沒有 gbp_reviews 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('gbp_reviews_monthly', {description: '取出更新檔裡的 gbp_reviews_monthly 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.gbp_reviews_monthly; if (!t) throw new Error('更新檔裡沒有 gbp_reviews_monthly 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('health', {description: '取出更新檔裡的 health 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.health; if (!t) throw new Error('更新檔裡沒有 health 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('diagnosis', {description: '取出更新檔裡的 diagnosis 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.diagnosis; if (!t) throw new Error('更新檔裡沒有 diagnosis 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('click_bridge', {description: '取出更新檔裡的 click_bridge 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.click_bridge; if (!t) throw new Error('更新檔裡沒有 click_bridge 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('movers', {description: '取出更新檔裡的 movers 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.movers; if (!t) throw new Error('更新檔裡沒有 movers 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('pos_dist', {description: '取出更新檔裡的 pos_dist 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.pos_dist; if (!t) throw new Error('更新檔裡沒有 pos_dist 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('opportunity', {description: '取出更新檔裡的 opportunity 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.opportunity; if (!t) throw new Error('更新檔裡沒有 opportunity 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('topics', {description: '取出更新檔裡的 topics 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.topics; if (!t) throw new Error('更新檔裡沒有 topics 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('actions', {description: '取出更新檔裡的 actions 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.actions; if (!t) throw new Error('更新檔裡沒有 actions 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('events', {description: '取出更新檔裡的 events 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.events; if (!t) throw new Error('更新檔裡沒有 events 表'); return {data: t.rows, columns: t.columns}; }});
+dash.loader('site_info', {description: '取出更新檔裡的 site_info 表', fn: ({answer}) => { const t = answer && answer.tables && answer.tables.site_info; if (!t) throw new Error('更新檔裡沒有 site_info 表'); return {data: t.rows, columns: t.columns}; }});
+</script>
+
+<script>
+window.TK = (function () {
+  const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D').replace(/,/g, '%2C');
+  const sign = (v) => (v > 0 ? '+' : '');
+  function fmt(v, f, row) {
+    if (v === null || v === undefined || v === '') return '—';
+    if (f === 'thr') {
+      if (typeof v === 'boolean') return v ? '是' : '否';
+      if (typeof v === 'string' && (v.trim() === '' || isNaN(Number(v)))) return v;
+    }
+    const n = Number(v);
+    switch (f) {
+      case 'int': return Math.round(n).toLocaleString('zh-TW');
+      case 'pct': return n.toFixed(2) + '%';
+      case 'pct1': return n.toFixed(1) + '%';
+      case 'spct1': return sign(n) + n.toFixed(1) + '%';
+      case 'dec1': return n.toFixed(1);
+      case 'num': return n.toLocaleString('zh-TW', {maximumFractionDigits: 2});
+      case 'thr': return n.toLocaleString('zh-TW') + ((row && row.unit) || '');
+      case 'mmss': { const s = Math.round(n); return (s >= 60 ? Math.floor(s / 60) + ' 分 ' : '') + (s % 60) + ' 秒'; }
+      default: return String(v);
+    }
+  }
+  const GLOBAL = {overview: 1, ai_files: 1};
+  function site() {
+    const sel = document.getElementById('site');
+    if (sel && sel.value) return sel.value;
+    const g = dash.data('site_info');
+    return (g.status === 'ok' && g.data.length) ? g.data[0].site : '';
+  }
+  function rows(id) {
+    const g = dash.data(id);
+    if (g.status !== 'ok' || GLOBAL[id]) return g.data || [];
+    const s = site();
+    return g.data.filter((r) => r.site === s);
+  }
+  function settle(el, st) { el.classList.toggle('dash-skeleton', st === 'loading'); }
+  function failText(st) {
+    if (st === 'loading') return '';
+    if (st === 'error' || st === 'missing') return '這一塊沒有載入成功。';
+    return '';
+  }
+  // 找出這個元素對應的那一列（自動加上目前選的網站），並把 data-where 改成含網站的寫法
+  function find(el, id) {
+    if (el.__k === undefined) {
+      el.__k = el.getAttribute('data-where') || '';
+      el.__r = el.getAttribute('data-row');
+    }
+    const rs = rows(id);
+    let r;
+    if (el.__k) {
+      const i = el.__k.indexOf('=');
+      const k = el.__k.slice(0, i), v = decodeURIComponent(el.__k.slice(i + 1));
+      r = rs.find((x) => String(x[k]) === v);
+      el.setAttribute('data-where', GLOBAL[id] ? el.__k : 'site=' + enc(site()) + '&' + el.__k);
+    } else if (el.__r !== null) {
+      r = rs[Number(el.__r)];
+      if (!GLOBAL[id]) { el.removeAttribute('data-row'); el.setAttribute('data-where', 'site=' + enc(site())); }
+    }
+    return r;
+  }
+  function node(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function mark(e, src, field, keyField, keyVal) {
+    e.setAttribute('data-source', src); e.setAttribute('data-field', field);
+    e.setAttribute('data-where', (GLOBAL[src] ? '' : 'site=' + enc(site()) + '&') + keyField + '=' + enc(keyVal));
+    return e;
+  }
+  // 多個鍵的標記：pairs = [[欄位, 值], …]
+  function markW(e, src, field, pairs) {
+    e.setAttribute('data-source', src); e.setAttribute('data-field', field);
+    e.setAttribute('data-where', ['site=' + enc(site())].concat(pairs.map(([k, v]) => k + '=' + enc(v))).join('&'));
+    return e;
+  }
+  // 一般表格：cols = [[欄位, 格式, 是否數字, 空值改用的欄位, 自訂畫法(td, 值, 列)]]；keyField 可以是陣列；opts = {sort, limit}
+  function table(tbody, id, cols, keyField, filter, opts) {
+    const g = dash.data(id);
+    settle(tbody, g.status);
+    tbody.replaceChildren();
+    if (g.status !== 'ok') {
+      const t = failText(g.status);
+      if (t) { const tr = node('tr'); const td = node('td', null, t); td.colSpan = cols.length; tr.append(td); tbody.append(tr); }
+      return;
+    }
+    const all = rows(id);
+    let list = filter ? all.filter(filter) : all;
+    if (opts && opts.sort) list = list.slice().sort(opts.sort);
+    if (opts && opts.limit) list = list.slice(0, opts.limit);
+    if (!list.length) { const tr = node('tr'); const td = node('td', 'tk-muted', '這一期沒有。'); td.colSpan = cols.length; tr.append(td); tbody.append(tr); return; }
+    const keys = Array.isArray(keyField) ? keyField : [keyField];
+    for (const r of list) {
+      const tr = node('tr');
+      tr.setAttribute('data-key', keyField === 'site' ? enc(r.site) : [r.site].concat(keys.map((k) => r[k])).map(enc).join(','));
+      for (const [f, ft, isNum, alt, render] of cols) {
+        const v = (r[f] === null || r[f] === undefined || r[f] === '') && alt ? r[alt] : r[f];
+        const td = node('td', isNum ? 'n' : null);
+        if (render) render(td, v, r); else td.textContent = fmt(v, ft, r);
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+  // 建議卡片：spec = {key, title, sub, ev: [[欄位, 標籤, 格式]], lines: [[欄位, 標籤]], keepNull}
+  function cards(el, id, spec) {
+    const g = dash.data(id);
+    settle(el, g.status);
+    el.replaceChildren();
+    if (g.status !== 'ok') { const t = failText(g.status); if (t) el.append(node('p', 'tk-muted', t)); return; }
+    const list = rows(id);
+    if (!list.length) { el.append(node('p', 'tk-muted', '這一期沒有符合條件的項目。')); return; }
+    for (const r of list) {
+      const kv = r[spec.key];
+      const c = node('div', 'tk-rec');
+      const h = node('h4');
+      const ht = mark(node('span', null, (spec.title && r[spec.title]) || kv), id, (spec.title && r[spec.title]) ? spec.title : spec.key, spec.key, kv);
+      h.append(ht);
+      if (r.status) h.append(mark(node('span', 'tk-badge', r.status), id, 'status', spec.key, kv));
+      c.append(h);
+      if (spec.title && r[spec.title] && r[spec.title] !== kv) c.append(node('div', 'tk-path', kv));
+      const ev = node('div', 'tk-ev');
+      for (const [f, lab, ft] of spec.ev) {
+        if ((r[f] === null || r[f] === undefined) && !spec.keepNull) continue;   // keepNull：空值照列「—」（無法核對）
+        const d = node('div');
+        d.append(node('div', 'tk-lab', lab));
+        d.append(mark(node('div', 'v', fmt(r[f], ft, r)), id, f, spec.key, kv));
+        ev.append(d);
+      }
+      c.append(ev);
+      for (const [f, lab] of spec.lines) {
+        if (!r[f]) continue;
+        const p = node('p', 'tk-line');
+        p.append(node('b', null, lab + '：'));
+        p.append(mark(node('span', null, r[f]), id, f, spec.key, kv));
+        c.append(p);
+      }
+      if (r.note) c.append(mark(node('div', 'tk-note', '既有決議：' + r.note), id, 'note', spec.key, kv));
+      el.append(c);
+    }
+  }
+  // 圖或清單載入失敗／沒資料時的共同處理；回傳 true 代表可以畫
+  function ready(el, id, emptyText) {
+    const g = dash.data(id);
+    settle(el, g.status);
+    el.replaceChildren();
+    if (g.status !== 'ok') { const t = failText(g.status); if (t) el.append(node('p', 'tk-muted', t)); return false; }
+    if (!rows(id).length) { el.append(node('p', 'tk-muted', emptyText || '這一期沒有資料。')); return false; }
+    return true;
+  }
+  return {enc, fmt, settle, failText, find, node, table, cards, site, rows, mark, markW, ready};
+})();
+</script>
+
+<script>
+// 分頁：同一檔裡的 section，沒開的加 hidden
+// 只在真的要改時才設 hidden（同值重設也會觸發一次屬性變更）
+TK.setHidden = function (e, v) { if (e.hidden !== v) e.hidden = v; };
+TK.TABS = ['summary', 'why', 'actions', 'local', 'ai', 'detail'];
+TK.TAB_NAMES = {summary: '總覽（病人旅程）', why: '為什麼變了', actions: '行動清單', local: '在地（商家檔案）', ai: 'AI 搜尋', detail: '明細'};
+TK.cur = 'summary';
+TK.go = function (id, scrollId, keepUrl) {
+  if (TK.TABS.indexOf(id) < 0) id = 'summary';
+  TK.cur = id;
+  document.querySelectorAll('.tk-sec').forEach((s) => { TK.setHidden(s, s.id !== id); });
+  document.querySelectorAll('.tk-tab').forEach((b) => {
+    const on = b.getAttribute('data-tab') === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  // keepUrl＝初次載入且網址沒有 #：不改網址。載入中把網址改成 #summary，瀏覽器載入完會捲到 id=summary 那一節，標題與分頁按鈕會被捲出畫面
+  if (!keepUrl) { try { dash.setLink(id); } catch (e) { /* 沒有 setLink 時略過 */ } }
+  if (scrollId) {
+    const t = document.getElementById(scrollId);
+    if (t && t.scrollIntoView) t.scrollIntoView({block: 'start'});
+  }
+};
+document.querySelectorAll('.tk-tab').forEach((b) => b.addEventListener('click', () => TK.go(b.getAttribute('data-tab'))));
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => TK.go(b.getAttribute('data-goto'), 'tk-top')));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TK.TABS.indexOf(h) >= 0 && h !== TK.cur) TK.go(h); });
+TK.go(location.hash.slice(1) || 'summary', null, !location.hash.slice(1));
+// 列印：所有分頁都印出來，收合的段落也打開
+TK.printOpen = [];
+// drawing 裡建立的收合段落：列印時一律打開
+TK.det = function () { const d = TK.node('details'); if (TK.printing) d.open = true; return d; };
+window.addEventListener('beforeprint', () => {
+  TK.printing = true;
+  document.querySelectorAll('.tk-sec').forEach((s) => { TK.setHidden(s, false); });
+  document.querySelectorAll('.tk details').forEach((d) => { if (!d.open) { TK.printOpen.push(d); d.open = true; } });
+});
+window.addEventListener('afterprint', () => {
+  TK.printing = false;
+  TK.printOpen.forEach((d) => { d.open = false; });
+  TK.printOpen = [];
+  TK.go(TK.cur);
+});
+
+// 站台選單：依資料裡的站台清單（site_info 表，順序同設定檔）產生；只有一站時把切換框藏起來
+TK.fillSites = function () {
+  const sel = document.getElementById('site');
+  if (!sel) return;
+  const g = dash.data('site_info');
+  const list = g.status === 'ok' ? g.data : [];
+  const want = list.map((r) => r.site + '\u0001' + (r.label || r.site)).join('|');
+  if (sel.__want === want) return;
+  sel.__want = want;
+  const prev = sel.value;
+  sel.replaceChildren(...list.map((r) => new Option(r.label || r.site, r.site)));
+  if (list.some((r) => r.site === prev)) sel.value = prev;
+  const box = document.getElementById('site-switch');
+  if (box) TK.setHidden(box, list.length < 2);
+};
+// 依資料決定哪幾句要顯示（站台有哪些選用功能、匯出檔過期提醒、API 開放偵測）
+TK.toggle = function () {
+  TK.fillSites();
+  const sr = TK.rows('ai_summary')[0] || null, ar = TK.rows('api_watch')[0] || null;
+  const show = (sel, on) => document.querySelectorAll(sel).forEach((e) => { TK.setHidden(e, !on); });
+  // data-show-if="has_gbp"：site_info 那一欄是「是」才顯示；前面加 ! 反過來
+  const si = TK.rows('site_info')[0] || {};
+  TK.TAB_NAMES.summary = '總覽（' + (si.customer_label || '病人') + '旅程）';
+  document.querySelectorAll('[data-show-if]').forEach((e) => {
+    const k = e.getAttribute('data-show-if'), neg = k[0] === '!', v = si[neg ? k.slice(1) : k] === '是';
+    TK.setHidden(e, neg ? v : !v);
+  });
+  show('#ai-stale-warn', !!(sr && sr.stale === '是'));
+  show('#ai-page-cap', !!(sr && sr.page_capped === '是'));
+  show('#ai-page-overlap', !!(sr && sr.page_overlap_short === '是'));
+  show('#ai-page-nocur', !!(sr && sr.page_no_cur_ai === '是'));
+  show('#api-new', !!(ar && ar.has_new === '是'));
+  show('#api-none', !!(ar && ar.status === '已檢查' && ar.has_new !== '是'));
+  show('#api-unchecked', !!(ar && ar.status !== '已檢查'));
+  const rr = TK.rows('run_info')[0] || null;
+  show('#prelim-warn', !!(rr && rr.prelim === '是'));
+  const aiOff = !!(sr && sr.enabled === '');
+  show('#ai-off', aiOff);
+  show('#ai-no-lm', !!(sr && sr.has_lm !== '是' && !aiOff));
+};
+dash.onData(() => {
+  TK.toggle();
+});
+// 切換網站：重畫所有區塊（act_type 要在 act_list 前面）
+TK.ALL = ['headline', 'diag', 'health', 'top_actions', 'cell', 'delta', 'notes', 'kpis', 'wchart', 'ev_list', 'mchart', 'mtchart',
+  'bridge', 'bridge_notes', 'movers', 'pos_bar', 't_pos', 'pos_note', 'opp_chart', 't_opp', 't_topics', 'act_type', 'act_list', 'act_count', 'gbp_health',
+  't_overview', 't_monthly', 't_ai_sources', 't_sources', 't_counts', 't_line_pages', 't_bot', 't_aicited',
+  't_bucket', 't_thr', 't_ai_pages', 't_ai_monthly', 't_ai_files', 't_inbound', 't_line_monthly', 'c_rewrite', 'c_impr', 'c_traffic',
+  'c_traffic_ai', 'c_decline', 'c_cannibal', 'gmchart', 't_ga_monthly', 't_ga_channels', 't_ga_landing', 't_ga_devices',
+  'gkpis', 't_gbp_monthly', 't_gbp_keywords', 't_gbp_reviews_monthly'];
+document.querySelectorAll('#site').forEach((sel) => sel.addEventListener('change', () => {
+  TK.toggle();
+  TK.ALL.forEach((n) => dash.draw(n));
+}));
+// 單一數值
+dash.draw('cell', (el) => {
+  const id = el.getAttribute('data-source'), f = el.getAttribute('data-field'), ft = el.getAttribute('data-fmt');
+  const g = dash.data(id);
+  TK.settle(el, g.status);
+  if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const r = TK.find(el, id);
+  el.textContent = r ? TK.fmt(r[f], ft, r) : '—';
+});
+// 變化值（依好壞上色，不依正負）
+dash.draw('delta', (el) => {
+  const g = dash.data('kpi');
+  TK.settle(el, g.status);
+  el.classList.remove('tk-good', 'tk-bad', 'tk-flat');
+  if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const r = TK.find(el, 'kpi');
+  if (!r || r.change === null || r.change === undefined) { el.textContent = '—'; el.classList.add('tk-flat'); return; }
+  const v = Number(r.change), s = v > 0 ? '+' : '';
+  const unit = r.unit === '%' ? '%' : r.unit === '百分點' ? ' 個百分點' : ' 名';
+  el.textContent = (r.unit === '%' ? '日均 ' : '') + s + (r.unit === '百分點' ? v.toFixed(2) : v.toFixed(1)) + unit;
+  const good = (v > 0 && r.better === 'up') || (v < 0 && r.better === 'down');
+  el.classList.add(v === 0 ? 'tk-flat' : good ? 'tk-good' : 'tk-bad');
+});
+dash.draw('notes', (el) => {
+  const g = dash.data('notes');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  for (const r of TK.rows('notes')) {
+    el.append(TK.mark(TK.node('li', null, r.text), 'notes', 'text', 'id', r.id));
+  }
+});
+
+// ===== 總覽 =====
+// 頁首一句話：診斷第 1 名
+dash.draw('headline', (el) => {
+  const g = dash.data('diagnosis');
+  TK.settle(el, g.status);
+  if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const r = TK.rows('diagnosis').slice().sort((a, b) => a.rank - b.rank)[0];
+  if (!r) { el.textContent = '這一期沒有診斷。'; el.removeAttribute('data-where'); return; }
+  el.textContent = r.headline;
+  el.setAttribute('data-where', 'site=' + TK.enc(TK.site()) + '&rank=' + TK.enc(r.rank));
+});
+TK.SEV = {red: ['要處理', 'tk-bad'], amber: ['留意', 'tk-warn'], green: ['正常', 'tk-good'], info: ['資訊', 'tk-flat']};
+dash.draw('diag', (el) => {
+  if (!TK.ready(el, 'diagnosis', '這一期沒有診斷。')) return;
+  for (const r of TK.rows('diagnosis').slice().sort((a, b) => a.rank - b.rank)) {
+    const S = TK.SEV[r.severity] || TK.SEV.info;
+    const c = TK.node('div', 'tk-dg sev-' + (TK.SEV[r.severity] ? r.severity : 'info'));
+    const top = TK.node('div');
+    top.append(TK.node('span', 'tk-sev ' + S[1], S[0]));
+    top.append(TK.mark(TK.node('span', 'tk-lab', r.topic), 'diagnosis', 'topic', 'rank', r.rank));
+    c.append(top);
+    c.append(TK.mark(TK.node('p', null, r.headline), 'diagnosis', 'headline', 'rank', r.rank));
+    if (r.detail) {
+      const d = TK.det();
+      d.append(TK.node('summary', null, '數字細節'));
+      d.append(TK.mark(TK.node('p', 'tk-muted', r.detail), 'diagnosis', 'detail', 'rank', r.rank));
+      c.append(d);
+    }
+    const a = TK.TABS.indexOf(r.anchor) >= 0 ? r.anchor : null;
+    if (a) {
+      const b = TK.node('button', 'tk-linkbtn', '去看：' + TK.TAB_NAMES[a] + ' →');
+      b.type = 'button';
+      b.addEventListener('click', () => { if (a === 'summary') TK.go('summary', 'journey'); else TK.go(a, 'tk-top'); });
+      c.append(b);
+    }
+    el.append(c);
+  }
+});
+// 健檢指標（病人旅程與商家檔案共用）
+TK.LIGHT = {green: ['綠燈', 'l-green'], amber: ['黃燈', 'l-amber'], red: ['紅燈', 'l-red'], gray: ['資料太少', 'l-gray']};
+TK.hval = function (v, r) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (r.unit === '百分點') return TK.fmt(v, 'num') + '%';
+  if (r.id === 'avg_engage_sec') return TK.fmt(v, 'mmss');
+  return TK.fmt(v, 'int');
+};
+TK.hchg = function (v, r) {
+  if (v === null || v === undefined || v === '') return {text: '—', cls: 'tk-flat'};
+  const n = Number(v), s = n > 0 ? '+' : n < 0 ? '−' : '', a = Math.abs(n);
+  const text = r.unit === '百分點' ? s + a.toFixed(2) + ' 個百分點' : r.unit === '名' ? s + a.toFixed(1) + ' 名' : s + a.toFixed(1) + '%';
+  const good = (n > 0 && r.better === 'up') || (n < 0 && r.better === 'down');
+  return {text, cls: n === 0 ? 'tk-flat' : good ? 'tk-good' : 'tk-bad'};
+};
+TK.metric = function (r, cls) {
+  const it = TK.node('div', (cls || 'tk-met') + (r.kind === 'rate' ? ' tk-rate' : ''));
+  const L = TK.LIGHT[r.light] || TK.LIGHT.gray;
+  const top = TK.node('div', 'tk-met-top');
+  const dot = TK.node('span', 'tk-dot ' + L[1]); dot.setAttribute('aria-hidden', 'true');
+  top.append(dot, TK.node('span', null, L[0]));
+  if (r.kind === 'rate') top.append(TK.node('span', 'tk-ratetag', '比率'));
+  it.append(top);
+  it.append(TK.mark(TK.node('div', 'tk-met-lab', r.label), 'health', 'label', 'id', r.id));
+  it.append(TK.mark(TK.node('div', 'tk-met-val', TK.hval(r.cur, r)), 'health', 'cur', 'id', r.id));
+  const c = TK.node('div', 'tk-muted');
+  const d = TK.hchg(r.change, r);
+  c.append(r.unit === '%' ? '比前一個月（日均）' : '比前一個月 ');
+  c.append(TK.mark(TK.node('b', d.cls, d.text), 'health', 'change', 'id', r.id));
+  c.append('；前一個月 ');
+  c.append(TK.mark(TK.node('span', null, TK.hval(r.prev, r)), 'health', 'prev', 'id', r.id));
+  it.append(c);
+  const y = TK.node('div', 'tk-muted');
+  if (r.yoy_change === null || r.yoy_change === undefined || r.yoy_change === '') y.append('沒有去年資料');
+  else {
+    const yd = TK.hchg(r.yoy_change, r);
+    y.append('去年同月比 ');
+    y.append(TK.mark(TK.node('b', yd.cls, yd.text), 'health', 'yoy_change', 'id', r.id));
+  }
+  it.append(y);
+  const det = TK.det();
+  det.append(TK.node('summary', null, '判定依據'));
+  if (r.light_reason) det.append(TK.mark(TK.node('p', 'tk-muted', r.light_reason), 'health', 'light_reason', 'id', r.id));
+  if (r.yoy_note) det.append(TK.mark(TK.node('p', 'tk-muted', r.yoy_note), 'health', 'yoy_note', 'id', r.id));
+  it.append(det);
+  return it;
+};
+dash.draw('health', (el) => {
+  if (!TK.ready(el, 'health')) return;
+  const list = TK.rows('health');
+  const stages = [];
+  for (const r of list.slice().sort((a, b) => a.stage_order - b.stage_order)) {
+    let s = stages.find((x) => x.order === r.stage_order);
+    if (!s) { s = {order: r.stage_order, name: r.stage, rows: []}; stages.push(s); }
+    s.rows.push(r);
+  }
+  for (const s of stages) {
+    const box = TK.node('div', 'tk-stage');
+    const h = TK.node('h3');
+    h.append(TK.node('span', 'tk-stage-n', s.order + '.'));
+    h.append(TK.markW(TK.node('span', null, s.name), 'health', 'stage', [['id', s.rows[0].id]]));
+    box.append(h);
+    // 數量在前、比率在後
+    for (const r of s.rows.filter((x) => x.kind !== 'rate').concat(s.rows.filter((x) => x.kind === 'rate'))) box.append(TK.metric(r));
+    el.append(box);
+  }
+});
+// 行動卡片
+TK.PRIO = {'高': 'p-high', '中': 'p-mid', '低': 'p-low', '先不動': 'p-hold'};
+TK.actCard = function (r, compact) {
+  const m = (e, f) => TK.mark(e, 'actions', f, 'rank', r.rank);
+  const c = TK.node('div', 'tk-act ' + (TK.PRIO[r.priority] || 'p-low'));
+  const top = TK.node('div', 'tk-act-top');
+  top.append(m(TK.node('span', 'tk-tag', r.type), 'type'));
+  top.append(m(TK.node('span', 'tk-tag', '優先：' + r.priority), 'priority'));
+  if (r.status) top.append(m(TK.node('span', 'tk-badge', r.status), 'status'));
+  c.append(top);
+  c.append(m(TK.node('h4', null, r.title), 'title'));
+  if (r.target && r.target !== r.title) c.append(m(TK.node('div', 'tk-path', r.target), 'target'));
+  const line = (lab, f) => {
+    if (!r[f]) return null;
+    const p = TK.node('p', 'tk-line');
+    p.append(TK.node('b', null, lab + '：'));
+    p.append(m(TK.node('span', null, r[f]), f));
+    return p;
+  };
+  const pp = line('問題', 'problem'); if (pp) c.append(pp);
+  const pe = line('證據', 'evidence');
+  if (pe && !compact) c.append(pe);
+  if (r.steps) {
+    const sh = TK.node('p', 'tk-line'); sh.append(TK.node('b', null, '具體做法：')); c.append(sh);
+    const parts = String(r.steps).split(/[①-⑳]/).map((s) => s.trim()).filter(Boolean);
+    const ol = m(TK.node('ol'), 'steps');
+    parts.forEach((s) => ol.append(TK.node('li', null, s)));
+    c.append(ol);
+  }
+  const ev = TK.node('div', 'tk-ev');
+  const cell = (lab, f, text) => { const d = TK.node('div'); d.append(TK.node('div', 'tk-lab', lab)); d.append(m(TK.node('div', 'v', text), f)); ev.append(d); };
+  const hasGain = r.est_gain !== null && r.est_gain !== undefined && r.est_gain !== '';
+  cell('預估每月效益', 'est_gain', hasGain ? '約 ' + TK.fmt(r.est_gain, 'num') + (r.est_unit && r.est_unit !== '—' ? ' ' + r.est_unit : '') : '無法估');
+  if (r.effort) cell('工夫', 'effort', r.effort);
+  if (r.gate) cell('需要的把關', 'gate', r.gate);
+  c.append(ev);
+  if (r.est_basis) c.append(m(TK.node('p', 'tk-muted', '算法：' + r.est_basis), 'est_basis'));
+  if (pe && compact) {
+    const d = TK.det();
+    d.append(TK.node('summary', null, '證據'));
+    d.append(pe);
+    c.append(d);
+  }
+  return c;
+};
+dash.draw('top_actions', (el) => {
+  if (!TK.ready(el, 'actions', '這一期沒有行動建議。')) return;
+  const list = TK.rows('actions').filter((r) => r.priority === '高' || r.priority === '中').sort((a, b) => a.rank - b.rank).slice(0, 5);
+  if (!list.length) { el.append(TK.node('p', 'tk-muted', '這個月沒有「高」或「中」優先的項目，可以到行動清單看低優先的。')); return; }
+  list.forEach((r) => el.append(TK.actCard(r, false)));
+});
+dash.draw('t_overview', (el) => TK.table(el, 'overview', [['label', 'text'], ['clicks', 'int', true], ['nb_clicks', 'int', true], ['ai_click_share', 'pct1', true], ['ai_sessions', 'int', true], ['line', 'int', true]], 'site'));
+
+// ===== 行動清單 =====
+TK.actType = function () { const s = document.getElementById('act-type'); return (s && s.value) || ''; };
+dash.draw('act_type', (sel) => {
+  const prev = sel.value;
+  const g = dash.data('actions');
+  const types = g.status === 'ok' ? [...new Set(TK.rows('actions').map((r) => r.type))] : [];
+  sel.replaceChildren(new Option('全部類型', ''), ...types.map((t) => new Option(t, t)));
+  sel.value = types.indexOf(prev) >= 0 ? prev : '';
+  sel.onchange = () => { dash.draw('act_list'); dash.draw('act_count'); };
+});
+TK.actRows = function (prio) {
+  const t = TK.actType();
+  return TK.rows('actions').filter((r) => r.priority === prio && (!t || r.type === t)).sort((a, b) => a.rank - b.rank);
+};
+dash.draw('act_count', (el) => {
+  const g = dash.data('actions');
+  TK.settle(el, g.status);
+  el.textContent = g.status === 'ok' ? String(TK.actRows(el.getAttribute('data-prio')).length) : '—';
+});
+dash.draw('act_list', (el) => {
+  if (!TK.ready(el, 'actions', '這一期沒有行動建議。')) return;
+  const list = TK.actRows(el.getAttribute('data-prio'));
+  if (!list.length) { el.append(TK.node('p', 'tk-muted', TK.actType() ? '這個類型在這一組沒有項目。' : '這一組沒有項目。')); return; }
+  list.forEach((r) => el.append(TK.actCard(r, true)));
+});
+
+// ===== 為什麼變了 =====
+// 瀑布圖（日均搜尋點擊的變化拆解）
+dash.draw('bridge', (el) => {
+  if (!TK.ready(el, 'click_bridge')) return;
+  const rs = TK.rows('click_bridge').slice().sort((a, b) => a.step - b.step);
+  let cum = 0;
+  const segs = rs.map((r) => {
+    const v = Number(r.value) || 0;
+    let a, b;
+    if (r.kind === 'start' || r.kind === 'end') { a = 0; b = v; cum = v; } else { a = cum; b = cum + v; cum = b; }
+    return {r, a, b, v};
+  });
+  // 最長的一條只佔 80%，右邊留位置印數字
+  const max = (d3.max(segs, (s) => Math.max(s.a, s.b)) || 1) / 0.8;
+  const first = segs[0], last = segs[segs.length - 1];
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', `日均搜尋點擊從 ${TK.fmt(first.v, 'num')} 變成 ${TK.fmt(last.v, 'num')}，拆成 ${Math.max(0, segs.length - 2)} 個原因`);
+  const tip = TK.node('div', 'tk-tip tk-tip-wrap'); tip.style.display = 'none';
+  for (const s of segs) {
+    const isEnd = s.r.kind === 'start' || s.r.kind === 'end';
+    const row = TK.node('div', 'tk-wf-row' + (isEnd ? ' tk-wf-end' : ''));
+    row.append(TK.mark(TK.node('div', 'tk-wf-lab', s.r.label), 'click_bridge', 'label', 'step', s.r.step));
+    const track = TK.node('div', 'tk-wf-track');
+    const lo = Math.min(s.a, s.b) / max * 100, hi = Math.max(s.a, s.b) / max * 100;
+    const bar = TK.node('div', 'tk-wf-bar');
+    bar.style.left = lo + '%';
+    bar.style.width = Math.max(hi - lo, 0) + '%';
+    bar.style.background = isEnd ? dash.colors[0] : s.v > 0 ? 'var(--color-ok)' : s.v < 0 ? 'var(--color-bad)' : 'var(--cds-chart-muted)';
+    track.append(bar);
+    const txt = isEnd ? TK.fmt(s.v, 'num') : (s.v > 0 ? '+' : s.v < 0 ? '−' : '') + Math.abs(s.v).toFixed(2);
+    const val = TK.mark(TK.node('span', 'tk-wf-val', txt), 'click_bridge', 'value', 'step', s.r.step);
+    val.style.left = hi + '%';
+    track.append(val);
+    row.append(track);
+    row.addEventListener('pointerenter', () => {
+      tip.style.display = '';
+      tip.textContent = s.r.label + '：' + txt + (s.r.note ? '。' + s.r.note : '');
+      tip.style.left = '0px';
+      tip.style.top = (row.offsetTop + row.offsetHeight + 2) + 'px';
+    });
+    row.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+    el.append(row);
+  }
+  el.append(TK.node('p', 'tk-muted', '單位：日均搜尋點擊（次／天）。滑鼠移到某一列可看算法。'));
+  el.append(tip);
+});
+dash.draw('bridge_notes', (el) => {
+  const g = dash.data('click_bridge');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  for (const r of TK.rows('click_bridge').slice().sort((a, b) => a.step - b.step)) {
+    const li = TK.node('li');
+    li.append(TK.mark(TK.node('b', null, r.label), 'click_bridge', 'label', 'step', r.step));
+    li.append('：');
+    li.append(TK.mark(TK.node('span', null, r.note || '—'), 'click_bridge', 'note', 'step', r.step));
+    el.append(li);
+  }
+});
+// 漲跌最多的頁
+dash.draw('movers', (el) => {
+  if (!TK.ready(el, 'movers')) return;
+  const dir = el.getAttribute('data-dir');
+  const all = TK.rows('movers');
+  const maxAbs = d3.max(all, (r) => Math.abs(+r.daily_delta || 0)) || 1;
+  const list = all.filter((r) => r.direction === dir).sort((a, b) => a.rank - b.rank);
+  if (!list.length) { el.append(TK.node('p', 'tk-muted', '這一期沒有。')); return; }
+  for (const r of list) {
+    const m = (e, f) => TK.mark(e, 'movers', f, 'page', r.page);
+    const it = TK.node('div', 'tk-mv');
+    const t = TK.node('div', 'tk-mv-t');
+    t.append(m(TK.node('span', null, r.title || r.page), r.title ? 'title' : 'page'));
+    if (r.status) t.append(m(TK.node('span', 'tk-badge', r.status), 'status'));
+    it.append(t);
+    const row = TK.node('div', 'tk-mv-row');
+    const track = TK.node('div', 'tk-mv-track');
+    const bar = TK.node('div', 'tk-mv-bar');
+    bar.style.width = (Math.abs(+r.daily_delta || 0) / maxAbs * 100) + '%';
+    bar.style.background = dir === 'up' ? 'var(--color-ok)' : 'var(--color-bad)';
+    track.append(bar);
+    const n = Number(r.daily_delta);
+    row.append(track, m(TK.node('span', 'tk-mv-v ' + (dir === 'up' ? 'tk-good' : 'tk-bad'), '日均 ' + (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2)), 'daily_delta'));
+    it.append(row);
+    const sub = TK.node('div', 'tk-muted');
+    sub.append('整月 ');
+    sub.append(m(TK.node('span', null, TK.fmt(r.clicks_prev, 'int')), 'clicks_prev'));
+    sub.append(' → ');
+    sub.append(m(TK.node('span', null, TK.fmt(r.clicks_cur, 'int')), 'clicks_cur'));
+    sub.append(' 次；判因：');
+    sub.append(m(TK.node('span', null, r.cause || '—'), 'cause'));
+    it.append(sub);
+    if (r.note) it.append(m(TK.node('div', 'tk-note', '備註：' + r.note), 'note'));
+    el.append(it);
+  }
+});
+// 排名分布（100% 堆疊橫條）
+TK.PERIOD = {lm: '上個月', pm: '前一個月'};
+TK.POS_OP = [1, 0.66, 0.4, 0.2];
+dash.draw('pos_bar', (el) => {
+  if (!TK.ready(el, 'pos_dist')) return;
+  const all = TK.rows('pos_dist');
+  const periods = ['lm', 'pm'].filter((p) => all.some((r) => r.period === p));
+  const buckets = [...new Set(all.slice().sort((a, b) => a.bucket_order - b.bucket_order).map((r) => r.bucket))];
+  const W = Math.max(260, el.clientWidth || 300), rowH = 26, gap = 14, top = 4;
+  const H = top + periods.length * (rowH + gap);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', '上個月與前一個月的查詢曝光，依排名分成四組的佔比');
+  const probe = svg.append('text').text('前一個月');
+  const ml = Math.ceil(probe.node().getComputedTextLength() || 56) + 10; probe.remove();
+  const tip = TK.node('div', 'tk-tip'); tip.style.display = 'none';
+  periods.forEach((p, i) => {
+    const y0 = top + i * (rowH + gap);
+    const rs = buckets.map((b) => all.find((r) => r.period === p && r.bucket === b)).filter(Boolean);
+    const tot = d3.sum(rs, (r) => +r.impr_share || 0) || 100;
+    const x = d3.scaleLinear().domain([0, tot]).range([ml, W - 4]);
+    svg.append('text').attr('x', ml - 8).attr('y', y0 + rowH / 2 + 4).attr('text-anchor', 'end').text(TK.PERIOD[p] || p);
+    let acc = 0;
+    rs.forEach((r) => {
+      const v = +r.impr_share || 0, x0 = x(acc), x1 = x(acc + v);
+      acc += v;
+      const k = buckets.indexOf(r.bucket);
+      svg.append('rect').attr('x', x0).attr('y', y0).attr('width', Math.max(0, x1 - x0 - 2)).attr('height', rowH).attr('rx', 2)
+        .style('fill', dash.colors[0]).style('fill-opacity', TK.POS_OP[k] === undefined ? 0.15 : TK.POS_OP[k])
+        .on('pointerenter pointerdown', () => {
+          tip.style.display = '';
+          tip.textContent = `${TK.PERIOD[p] || p}・${r.bucket}：曝光佔 ${TK.fmt(v, 'pct1')}（查詢 ${TK.fmt(r.queries, 'int')}、曝光 ${TK.fmt(r.impr, 'int')}、點擊 ${TK.fmt(r.clicks, 'int')}）`;
+          tip.style.left = Math.max(0, Math.min(x0 / W * el.clientWidth, el.clientWidth - 280)) + 'px';
+          tip.style.top = (y0 + rowH + 2) + 'px';
+        })
+        .on('pointerleave', () => { tip.style.display = 'none'; });
+      if (x1 - x0 >= 44) svg.append('text').attr('class', 'tk-halo').attr('x', (x0 + x1) / 2).attr('y', y0 + rowH / 2 + 4)
+        .attr('text-anchor', 'middle').style('pointer-events', 'none').text(TK.fmt(v, 'pct1'));
+    });
+  });
+  // 圖例：每一組都印出兩期的佔比（窄的段落在圖上放不下數字）
+  const lg = TK.node('div', 'tk-legend');
+  buckets.forEach((b, k) => {
+    const s = TK.node('span');
+    const sw = TK.node('i', 'tk-sq'); sw.style.background = dash.colors[0]; sw.style.opacity = TK.POS_OP[k] === undefined ? 0.15 : TK.POS_OP[k];
+    s.append(sw, b + ' ');
+    periods.forEach((p, j) => {
+      const r = all.find((x) => x.period === p && x.bucket === b);
+      if (!r) return;
+      if (j) s.append('／');
+      s.append((TK.PERIOD[p] || p) + ' ');
+      s.append(TK.markW(TK.node('b', null, TK.fmt(r.impr_share, 'pct1')), 'pos_dist', 'impr_share', [['period', p], ['bucket', b]]));
+    });
+    lg.append(s);
+  });
+  el.append(lg);
+  el.append(tip);
+});
+dash.draw('t_pos', (el) => TK.table(el, 'pos_dist', [['period', 'text', false, null, (td, v) => { td.textContent = TK.PERIOD[v] || v; }], ['bucket', 'text'], ['queries', 'int', true], ['impr', 'int', true], ['clicks', 'int', true], ['impr_share', 'pct1', true]], ['period', 'bucket'], null,
+  {sort: (a, b) => (a.period === b.period ? a.bucket_order - b.bucket_order : a.period === 'lm' ? -1 : 1)}));
+dash.draw('pos_note', (el) => {
+  const g = dash.data('pos_dist');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') return;
+  const seen = {};
+  for (const r of TK.rows('pos_dist')) {
+    if (seen[r.period] || !r.note) continue;
+    seen[r.period] = 1;
+    const li = TK.node('li', null, (TK.PERIOD[r.period] || r.period) + '：');
+    li.append(TK.markW(TK.node('span', null, r.note), 'pos_dist', 'note', [['period', r.period], ['bucket', r.bucket]]));
+    el.append(li);
+  }
+});
+// 機會矩陣（散點圖）
+TK.QUAD = ['排名好、點閱率偏低', '差一點上第一頁', '表現正常', '長尾'];
+TK.quadColor = (q) => q === TK.QUAD[0] ? (dash.colors[1] || dash.colors[0]) : q === TK.QUAD[1] ? dash.colors[0] : 'var(--cds-chart-muted)';
+dash.draw('opp_chart', (el) => {
+  if (!TK.ready(el, 'opportunity')) return;
+  const rs = TK.rows('opportunity').filter((r) => +r.impr > 0 && r.pos !== null && r.pos !== undefined);
+  if (!rs.length) { el.append(TK.node('p', 'tk-muted', '這一期沒有資料。')); return; }
+  const lg = TK.node('div', 'tk-legend');
+  TK.QUAD.forEach((q) => {
+    const n = rs.filter((r) => r.quadrant === q).length;
+    const s = TK.node('span'); const sw = TK.node('i', 'tk-sw'); sw.style.background = TK.quadColor(q);
+    s.append(sw, q + `（${n} 頁）`); lg.append(s);
+  });
+  el.append(lg);
+  const W = Math.max(260, el.clientWidth || 300), H = 300, mb = 36, mt = 18;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', `機會矩陣：${rs.length} 頁的平均排名與曝光，點的大小是點擊`);
+  const yFmt = (v) => v >= 10000 ? (v / 10000).toLocaleString('zh-TW') + ' 萬' : v.toLocaleString('zh-TW');
+  const [lo, hi] = d3.extent(rs, (r) => +r.impr);
+  const y = d3.scaleLog().domain([Math.max(1, lo * 0.7), hi * 1.4]).range([H - mb, mt]);
+  let yt = [];
+  for (let k = Math.floor(Math.log10(y.domain()[0])); k <= Math.ceil(Math.log10(y.domain()[1])); k++) [1, 2, 5].forEach((m) => yt.push(m * Math.pow(10, k)));
+  yt = yt.filter((t) => t >= y.domain()[0] && t <= y.domain()[1]);
+  if (yt.length > 5) yt = yt.filter((t) => Math.log10(t) % 1 === 0);
+  const probe = svg.append('text').text(yFmt(yt.length ? yt[yt.length - 1] : hi));
+  const ml = Math.ceil(probe.node().getComputedTextLength() || 30) + 10; probe.remove();
+  const maxPos = Math.max(12, d3.max(rs, (r) => +r.pos) * 1.05);
+  const x = d3.scaleLinear().domain([1, maxPos]).range([ml + 6, W - 10]);
+  svg.append('g').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - 6)
+    .attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text(yFmt);
+  const xt = x.ticks(Math.max(3, Math.min(8, Math.floor((W - ml) / 60)))).filter((t) => t >= 1);
+  svg.append('g').selectAll('text').data(xt).join('text').attr('x', (t) => x(t)).attr('y', H - mb + 16).attr('text-anchor', 'middle').text((t) => t);
+  svg.append('line').attr('x1', ml).attr('x2', W - 6).attr('y1', H - mb).attr('y2', H - mb).style('stroke', 'var(--cds-chart-axis)');
+  svg.append('text').attr('x', W - 6).attr('y', H - 4).attr('text-anchor', 'end').text('平均排名（越右越後面）');
+  svg.append('text').attr('x', 0).attr('y', 10).text('曝光（對數刻度）');
+  if (maxPos > 10.5) {
+    svg.append('line').attr('x1', x(10.5)).attr('x2', x(10.5)).attr('y1', mt).attr('y2', H - mb)
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    const rightSide = x(10.5) > W * 0.6;
+    svg.append('text').attr('class', 'tk-halo').attr('x', x(10.5) + (rightSide ? -4 : 4)).attr('y', mt + 10)
+      .attr('text-anchor', rightSide ? 'end' : 'start').text('第一頁到這裡');
+  }
+  const rr = d3.scaleSqrt().domain([0, d3.max(rs, (r) => +r.clicks || 0) || 1]).range([3, 15]);
+  const order = rs.slice().sort((a, b) => {
+    const ka = TK.QUAD.indexOf(a.quadrant) < 2 ? 1 : 0, kb = TK.QUAD.indexOf(b.quadrant) < 2 ? 1 : 0;
+    return ka - kb || (+b.clicks || 0) - (+a.clicks || 0);
+  });
+  const tip = TK.node('div', 'tk-tip tk-tip-wrap'); tip.style.display = 'none';
+  svg.append('g').selectAll('circle').data(order).join('circle')
+    .attr('cx', (r) => x(+r.pos)).attr('cy', (r) => y(+r.impr)).attr('r', (r) => rr(+r.clicks || 0))
+    .style('fill', (r) => TK.quadColor(r.quadrant)).style('fill-opacity', (r) => TK.QUAD.indexOf(r.quadrant) < 2 ? 0.85 : 0.5)
+    .style('stroke', 'var(--color-bg)').attr('stroke-width', 1.5)
+    .on('pointerenter pointerdown', (ev, r) => {
+      tip.style.display = '';
+      tip.replaceChildren();
+      tip.append(TK.node('b', null, r.title || r.page));
+      tip.append(TK.node('div', null, `${r.quadrant}${r.status ? '・' + r.status : ''}`));
+      tip.append(TK.node('div', null, `排名 ${TK.fmt(r.pos, 'dec1')}・曝光 ${TK.fmt(r.impr, 'int')}・點擊 ${TK.fmt(r.clicks, 'int')}`));
+      tip.append(TK.node('div', null, `點閱率 ${TK.fmt(r.ctr, 'pct')}，本站同名次 ${TK.fmt(r.exp_ctr, 'pct')}`));
+      tip.append(TK.node('div', null, `少掉的點擊（查詢期間）${TK.fmt(r.gap_clicks, 'int')}`));
+      const px = x(+r.pos) / W * el.clientWidth, py = y(+r.impr);
+      tip.style.left = Math.max(0, Math.min(px + 10, el.clientWidth - 260)) + 'px';
+      tip.style.top = Math.max(0, py + 10 + 28) + 'px';
+    })
+    .on('pointerleave', () => { tip.style.display = 'none'; });
+  el.append(tip);
+});
+dash.draw('t_opp', (el) => {
+  const q = el.getAttribute('data-quad'), sk = el.getAttribute('data-sort') || 'gap_clicks';
+  TK.table(el, 'opportunity', [['title', 'text', false, 'page', (td, v) => { td.className = 'tk-wrap'; td.textContent = v || '—'; }], ['pos', 'dec1', true], ['impr', 'int', true], ['ctr', 'pct', true], ['exp_ctr', 'pct', true], ['gap_clicks', 'int', true], ['status', 'text']],
+    'page', (r) => r.quadrant === q, {sort: (a, b) => (+b[sk] || 0) - (+a[sk] || 0), limit: 8});
+});
+// 主題線
+dash.draw('t_topics', (el) => {
+  const max = d3.max(TK.rows('topics'), (r) => +r.click_share || 0) || 1;
+  TK.table(el, 'topics', [
+    ['topic', 'text'], ['pages', 'int', true],
+    ['click_share', 'pct1', true, null, (td, v) => {
+      const w = TK.node('div', 'tk-cellbar');
+      const b = TK.node('i'); b.style.width = Math.round((+v || 0) / max * 60) + 'px'; b.style.background = dash.colors[0];
+      w.append(TK.node('span', null, TK.fmt(v, 'pct1')), b);
+      td.append(w);
+    }],
+    ['clicks_cur', 'int', true],
+    ['daily_change', 'spct1', true, null, (td, v) => {
+      td.textContent = TK.fmt(v, 'spct1');
+      if (v !== null && v !== undefined && v !== '') td.classList.add(+v > 0 ? 'tk-good' : +v < 0 ? 'tk-bad' : 'tk-flat');
+    }],
+    ['sessions', 'int', true], ['line_clicks', 'int', true], ['line_rate', 'pct', true],
+    ['top_title', 'text', false, 'top_page', (td, v) => { td.className = 'tk-wrap'; td.textContent = v || '—'; }]
+  ], 'topic', null, {sort: (a, b) => (+b.click_share || 0) - (+a.click_share || 0)});
+});
+// 已知事件清單（趨勢圖上的虛線）
+dash.draw('ev_list', (el) => {
+  const g = dash.data('events');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') { el.textContent = '—'; return; }
+  const list = TK.rows('events').slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!list.length) { el.textContent = '這一站目前沒有登記事件。'; return; }
+  list.forEach((r, i) => {
+    if (i) el.append('；');
+    el.append(TK.mark(TK.node('span', null, r.date), 'events', 'date', 'date', r.date));
+    el.append(' ');
+    el.append(TK.mark(TK.node('b', null, r.label), 'events', 'label', 'date', r.date));
+  });
+  el.append('。');
+});
+
+// ===== 明細（原有區塊）=====
+// 現況卡片：依這一站的指標逐張畫（kpi 與 gbp_kpi 共用；id＝資料集、pre＝卡片 id 前綴）
+TK.kpiCards = function (el, id, pre) {
+  const g = dash.data(id);
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') { const t = TK.failText(g.status); if (t) el.append(TK.node('p', 'tk-muted', t)); return; }
+  const list = TK.rows(id);
+  if (!list.length) { el.append(TK.node('p', 'tk-muted', '這一期沒有資料。')); return; }
+  for (const r of list) {
+    const ft = r.unit === '百分點' ? 'pct' : r.unit === '名' ? 'dec1' : 'int';
+    const c = TK.node('div', 'tk-card'); c.id = pre + r.id;
+    c.append(TK.mark(TK.node('div', 'tk-lab', r.label), id, 'label', 'id', r.id));
+    const big = TK.node('div', 'tk-big'); big.append(TK.mark(TK.node('span', null, TK.fmt(r.cur, ft, r)), id, 'cur', 'id', r.id)); c.append(big);
+    const sub = TK.node('div', 'tk-muted');
+    if (r.unit === '%') { sub.append('日均 '); sub.append(TK.mark(TK.node('span', null, TK.fmt(r.cur_daily, 'num', r)), id, 'cur_daily', 'id', r.id)); sub.append('（'); }
+    const dl = TK.mark(TK.node('span'), id, 'change', 'id', r.id);
+    if (r.change === null || r.change === undefined) { dl.textContent = '—'; dl.className = 'tk-flat'; }
+    else {
+      const v = Number(r.change), sg = v > 0 ? '+' : '';
+      dl.textContent = sg + (r.unit === '百分點' ? v.toFixed(2) + ' 個百分點' : r.unit === '名' ? v.toFixed(1) + ' 名' : v.toFixed(1) + '%');
+      const good = (v > 0 && r.better === 'up') || (v < 0 && r.better === 'down');
+      dl.className = v === 0 ? 'tk-flat' : good ? 'tk-good' : 'tk-bad';
+    }
+    sub.append(dl);
+    if (r.unit === '%') sub.append('）');
+    sub.append(TK.node('br'));
+    sub.append('前一個月 ');
+    sub.append(TK.mark(TK.node('span', null, TK.fmt(r.prev, ft, r)), id, 'prev', 'id', r.id));
+    if (r.unit === '%') { sub.append('，日均 '); sub.append(TK.mark(TK.node('span', null, TK.fmt(r.prev_daily, 'num', r)), id, 'prev_daily', 'id', r.id)); }
+    c.append(sub);
+    el.append(c);
+  }
+};
+dash.draw('kpis', (el) => TK.kpiCards(el, 'kpi', 'kpi-'));
+dash.draw('gkpis', (el) => TK.kpiCards(el, 'gbp_kpi', 'gbp-kpi-'));
+// 商家檔案健檢燈號（health 裡 id 以 gbp 開頭的指標）
+dash.draw('gbp_health', (el) => {
+  if (!TK.ready(el, 'health')) return;
+  const list = TK.rows('health').filter((r) => String(r.id).indexOf('gbp') === 0);
+  if (!list.length) { el.append(TK.node('p', 'tk-muted', '這一站沒有商家檔案指標。')); return; }
+  list.forEach((r) => el.append(TK.metric(r, 'tk-card tk-met')));
+});
+dash.draw('t_ga_monthly', (el) => TK.table(el, 'ga_monthly', [['month', 'text'], ['sessions', 'int', true], ['daily_sessions', 'num', true], ['users', 'int', true], ['new_users', 'int', true], ['engaged_rate', 'pct1', true], ['avg_engage_sec', 'mmss', true], ['note', 'text']], 'month'));
+dash.draw('t_ga_channels', (el) => TK.table(el, 'ga_channels', [['channel', 'text'], ['sessions_cur', 'int', true], ['share_cur', 'pct1', true], ['sessions_prev', 'int', true], ['daily_change', 'spct1', true], ['note', 'text']], 'channel'));
+dash.draw('t_ga_landing', (el) => TK.table(el, 'ga_landing', [['rank', 'int', true], ['title', 'text', false, 'page'], ['page', 'text'], ['sessions', 'int', true], ['share', 'pct1', true], ['engaged_rate', 'pct1', true], ['line_clicks', 'int', true]], 'page'));
+dash.draw('t_ga_devices', (el) => TK.table(el, 'ga_devices', [['device', 'text'], ['sessions', 'int', true], ['share', 'pct1', true]], 'device'));
+dash.draw('t_gbp_monthly', (el) => TK.table(el, 'gbp_monthly', [['month', 'text'], ['impr_search', 'int', true], ['impr_maps', 'int', true], ['impr_total', 'int', true], ['website', 'int', true], ['calls', 'int', true], ['directions', 'int', true], ['actions', 'int', true], ['messaging_clicks', 'int', true], ['bookings', 'int', true], ['note', 'text']], 'month'));
+dash.draw('t_gbp_keywords', (el) => TK.table(el, 'gbp_keywords', [['rank', 'int', true], ['keyword', 'text'], ['impr_text', 'text', true], ['prev_text', 'text', true], ['change', 'spct1', true], ['brand', 'text']], 'keyword'));
+dash.draw('t_gbp_reviews_monthly', (el) => TK.table(el, 'gbp_reviews_monthly', [['month', 'text'], ['new_reviews', 'int', true], ['avg_star', 'num', true], ['unreplied', 'int', true]], 'month'));
+dash.draw('t_inbound', (el) => TK.table(el, 'inbound', [['source', 'text'], ['sessions_cur', 'int', true], ['sessions_prev', 'int', true]], 'source'));
+dash.draw('t_monthly', (el) => TK.table(el, 'monthly', [['month', 'text'], ['clicks', 'int', true], ['impr', 'int', true], ['ctr', 'pct', true], ['pos', 'dec1', true], ['nb_clicks', 'int', true], ['ai_sessions', 'int', true], ['line_clicks', 'int', true], ['note', 'text']], 'month'));
+dash.draw('t_line_monthly', (el) => TK.table(el, 'line_monthly', [['month', 'text'], ['line_clicks', 'int', true], ['daily', 'num', true], ['gap_note', 'text']], 'month'));
+dash.draw('t_ai_sources', (el) => TK.table(el, 'ai_sources', [['source', 'text'], ['sessions', 'int', true]], 'source'));
+dash.draw('t_sources', (el) => TK.table(el, 'sources', [['label', 'text'], ['start', 'text'], ['end', 'text'], ['note', 'text']], 'id'));
+dash.draw('t_counts', (el) => TK.table(el, 'rule_counts', [['category', 'text'], ['hits', 'int', true], ['demoted', 'int', true]], 'key'));
+dash.draw('t_line_pages', (el) => TK.table(el, 'line_pages', [['title', 'text', false, 'page'], ['line_clicks', 'int', true], ['sister_clicks', 'int', true], ['sessions', 'int', true]], 'page'));
+dash.draw('t_bot', (el) => TK.table(el, 'alert_bot', [['query', 'text'], ['impr', 'int', true], ['clicks', 'int', true], ['tw_hk_share', 'pct1', true], ['top_countries', 'text'], ['known', 'text']], 'query'));
+dash.draw('t_aicited', (el) => TK.table(el, 'alert_aicited', [['query', 'text'], ['impr', 'int', true], ['clicks', 'int', true], ['ctr', 'pct', true], ['pos', 'dec1', true], ['page', 'text']], 'query'));
+dash.draw('t_ai_monthly', (el) => TK.table(el, 'ai_monthly', [['month', 'text'], ['start', 'text'], ['end', 'text'], ['days_missing', 'int', true], ['ai_click_share', 'pct1', true], ['ai_impr_share', 'pct1', true], ['ai_ctr', 'pct', true], ['ai_clicks', 'int', true], ['total_clicks', 'int', true]], 'month'));
+dash.draw('t_ai_files', (el) => TK.table(el, 'ai_files', [['file', 'text'], ['site', 'text'], ['status', 'text']], 'file'));
+dash.draw('t_bucket', (el) => TK.table(el, 'bucket_ctr', [['bucket', 'text'], ['impr', 'int', true], ['clicks', 'int', true], ['ctr', 'pct', true]], 'bucket'));
+const TK_THR_NAMES = {
+  min_page_impr: '頁面曝光下限', max_page_position: '頁面平均排名上限', ctr_ratio_max: '實際÷期望點閱率上限', min_missing_clicks: '估計少掉點擊下限',
+  top_queries: '列出前幾個查詢', ai_impr_share_min: 'AI 佔曝光下限', ai_ctr_max: 'AI 點閱率上限', serp_check_max_pos: '看版面：排名上限',
+  serp_check_max_ctr: '看版面：點閱率上限', serp_check_min_impr: '看版面：曝光下限', pos_min: '排名下限', pos_max: '排名上限', min_impr: '曝光下限',
+  max_rows: '最多列出幾列', min_sessions: '工作階段下限', ai_click_share_min: 'AI 佔點擊下限', min_gsc_clicks: '搜尋點擊下限',
+  drop_pct: '點擊降幅下限', min_drop: '少掉點擊下限', rank_worse: '排名變差幾名算排名退', impr_drop_pct: '曝光降幅幾成要查證（推定可能是需求變少）', transfer_min_share: '流失曝光被別的網址接走幾成算轉移', evidence_min_share: '看得到的查詢（判需求變少）或接手的曝光（判轉移）要說明這頁幾成曝光減少', verify_top_queries: '每頁查證幾個流失最多的查詢', verify_max_queries: '每站每次最多查證幾個查詢',
+  min_impr_each: '每個網址曝光下限', min_urls: '網址數下限', max_clicks: '點擊上限', tw_hk_share_max: '本地（台灣＋香港等）佔比上限',
+  max_candidates: '最多檢查幾個查詢', exclude_from_baseline: '不算進同排名點閱率基準', max_pos: '排名上限', max_ctr: '點閱率上限', min_ai_impr: 'AI 曝光下限', good_ctr: '有人點：AI 點閱率下限',
+  poor_ctr: '沒人點：AI 點閱率上限', low_ai_share: 'AI 很少帶到：AI 佔曝光上限', winner_max_pos: '明顯贏家：排名上限',
+  winner_min_click_share: '明顯贏家：點擊佔比下限', line_rate_ratio_max: '轉換點擊率低於全站的比例',
+  // 健檢燈號、機會矩陣、行動清單（改版新增）
+  'volume_amber_below': '數量：日均跌超過幾 % 算黃燈', 'volume_red_below': '數量：日均跌超過幾 % 算紅燈', 'min_volume': '數字太小不判斷（兩個月都小於）',
+  'rate_pp.ctr.黃燈': '點閱率：掉幾個百分點算黃燈', 'rate_pp.ctr.紅燈': '點閱率：掉幾個百分點算紅燈',
+  'rate_pp.engaged_rate.黃燈': '互動比率：掉幾個百分點算黃燈', 'rate_pp.engaged_rate.紅燈': '互動比率：掉幾個百分點算紅燈',
+  'rate_pp.line_rate.黃燈': '轉換點擊率：掉幾個百分點算黃燈', 'rate_pp.line_rate.紅燈': '轉換點擊率：掉幾個百分點算紅燈',
+  'rate_pp.gbp_rate.黃燈': '商家檔案互動率：掉幾個百分點算黃燈', 'rate_pp.gbp_rate.紅燈': '商家檔案互動率：掉幾個百分點算紅燈',
+  'rate_min_base': '比率的分母太小不判斷', 'seasonal_check': '對照去年同月判斷季節性', 'seasonal_yoy_ok_pct': '去年同月比沒跌超過幾 % 算季節性（降一級）',
+  'gsc_keep_days': 'Search Console 保留天數', 'top_pages': '取曝光最多的前幾頁', 'good_pos_max': '排名好：排名上限',
+  'good_gap_min_clicks': '排名好：少掉點擊下限', 'good_ctr_ratio_max': '排名好：點閱率÷同名次上限', 'near_pos_min': '差一點：排名下限',
+  'near_pos_max': '差一點：排名上限', 'near_min_impr': '差一點：曝光下限', 'longtail_max_impr': '長尾：曝光上限',
+  'effort_weight.小': '工夫小的權重', 'effort_weight.中': '工夫中的權重', 'effort_weight.大': '工夫大的權重',
+  'high_min_score': '高優先：分數下限', 'mid_min_score': '中優先：分數下限', 'max_high': '高優先最多幾項', 'hold_statuses': '先不動的狀態',
+  'kw_drop_pct': '關鍵字：降幅下限', 'kw_min_prev_impr': '關鍵字：前一個月曝光下限', 'kw_service_regex': '關鍵字：服務項目字樣',
+  'kw_allowed_tokens_regex': '關鍵字：可接受的字樣', 'channel_min_sessions': '流量管道：工作階段下限', 'channel_drop_pct': '流量管道：降幅下限',
+  'channel_exclude': '流量管道：不看的管道', 'base_priority.gbp_reviews': '固定優先級：評論待回覆', 'base_priority.gbp_keywords': '固定優先級：商家關鍵字',
+  'base_priority.health_red': '固定優先級：健檢紅燈', 'base_priority.cannibal': '固定優先級：互搶', 'base_priority.ai_low_share': '固定優先級：AI 很少帶到',
+  'base_priority.default': '固定優先級：其他', 'related_links': '建議放幾個相關連結', 'related_exclude_topics': '相關連結不取的主題',
+  'query_name_risk_regex': '查詢含人名或院所的字樣', 'query_medical_chars': '查詢的醫療用字'
+};
+dash.draw('t_thr', (el) => {
+  TK.table(el, 'thresholds', [['group', 'text'], ['name', 'text'], ['value', 'thr', true, null, (td, v, r) => {
+    td.textContent = TK.fmt(v, 'thr', r);
+    // 文字型門檻（正規表示式、狀態清單）可以換行，數字靠右
+    if (typeof v === 'string' && isNaN(Number(v))) td.className = 'tk-wrap';
+  }]], 'key');
+  el.querySelectorAll('tr').forEach((tr) => {
+    const td = tr.children[1];
+    if (td && TK_THR_NAMES[td.textContent]) td.textContent = TK_THR_NAMES[td.textContent];
+  });
+});
+dash.draw('t_ai_pages', {
+  mount(el) {
+    const sel = document.getElementById('ai-kind');
+    const h = () => dash.draw('t_ai_pages');
+    if (sel) sel.addEventListener('change', h);
+    return {sel, h};
+  },
+  update(el, m) {
+    const v = m.sel ? m.sel.value : '';
+    TK.table(el, 'ai_pages', [['title', 'text', false, 'page'], ['kind', 'text'], ['ai_impr', 'int', true], ['ai_clicks', 'int', true], ['ai_ctr', 'pct', true], ['page_impr', 'int', true], ['ai_impr_share', 'pct1', true], ['ai_click_share', 'pct1', true], ['status', 'text']], 'page', v ? (r) => r.kind === v : null);
+  },
+  unmount(el, m) { if (m && m.sel) m.sel.removeEventListener('change', m.h); }
+});
+
+dash.draw('c_rewrite', (el) => TK.cards(el, 'rec_rewrite', {key: 'page', title: 'title',
+  ev: [['impr', '查詢期間曝光（非品牌）', 'int'], ['clicks', '查詢期間點擊', 'int'], ['ctr', '點閱率', 'pct'], ['pos', '平均排名', 'dec1'],
+       ['act_ctr', '同一批查詢的實際點閱率', 'pct'], ['exp_ctr', '本站同排名期望點閱率', 'pct'], ['missing', '估計少掉的點擊', 'int'],
+       ['covered_share', '估計涵蓋該頁曝光', 'pct1'], ['ai_impr_share', 'AI 佔該頁曝光（匯出檔期間）', 'pct1'], ['ai_ctr', 'AI 點閱率', 'pct']],
+  lines: [['main_page', '主要頁面'], ['reason', '判斷'], ['ai_period_note', 'AI 佔比期間'], ['direction', '建議方向'], ['queries', '前幾個查詢']]}));
+dash.draw('c_impr', (el) => TK.cards(el, 'rec_impr', {key: 'page', title: 'title',
+  ev: [['n_queries', '符合的查詢數', 'int'], ['impr', '這些查詢的曝光', 'int'], ['clicks', '這些查詢的點擊', 'int']],
+  lines: [['main_page', '主要頁面'], ['direction', '建議方向'], ['queries', '查詢']]}));
+dash.draw('c_traffic', (el) => TK.cards(el, 'rec_traffic', {key: 'page', title: 'title',
+  ev: [['sessions', '可量測期間的工作階段', 'int'], ['line_clicks', '轉換點擊', 'int'], ['line_rate', '轉換點擊率', 'pct'], ['site_line_rate', '全站轉換點擊率', 'pct'], ['sister_clicks', '點到姊妹站', 'int']],
+  lines: [['direction', '建議方向']]}));
+dash.draw('c_traffic_ai', (el) => TK.cards(el, 'rec_traffic_ai', {key: 'page', title: 'title',
+  ev: [['page_clicks', '該頁搜尋點擊', 'int'], ['ai_clicks', '其中來自 AI', 'int'], ['ai_click_share', 'AI 佔點擊', 'pct1']],
+  lines: [['direction', '建議方向']]}));
+dash.draw('c_decline', (el) => TK.cards(el, 'alert_decline', {key: 'page', title: 'title', keepNull: true,
+  ev: [['clicks_prev', '前一個月點擊', 'int'], ['clicks_cur', '上個月點擊', 'int'], ['daily_prev', '前一個月日均', 'num'],
+       ['daily_cur', '上個月日均', 'num'], ['click_change', '日均點擊變化', 'spct1'], ['month_loss', '換算整月少掉', 'int'],
+       ['impr_prev', '前一個月曝光', 'int'], ['impr_cur', '上個月曝光', 'int'], ['impr_change', '日均曝光變化', 'spct1'],
+       ['pos_prev', '前一個月排名', 'dec1'], ['pos_cur', '上個月排名', 'dec1']],
+  lines: [['cause', '判斷'], ['cause_evidence', '判斷依據']]}));
+dash.draw('c_cannibal', (el) => TK.cards(el, 'alert_cannibal', {key: 'query',
+  ev: [['n_urls', '自家網址數', 'int'], ['impr', '合計曝光', 'int'], ['clicks', '合計點擊', 'int'], ['best_pos', '最好的排名', 'dec1'],
+       ['best_click_share', '排名最好的網址拿到的點擊佔比', 'pct1']],
+  lines: [['kind', '類型'], ['best_url', '排名最好的網址'], ['urls', '網址']]}));
+
+// 逐月 AI 佔比折線圖（兩條線）
+dash.draw('mchart', (el) => {
+  const g = dash.data('ai_monthly');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') { const t = TK.failText(g.status); if (t) el.append(TK.node('p', 'tk-muted', t)); return; }
+  const rows = TK.rows('ai_monthly');
+  if (!rows.length) { el.append(TK.node('p', 'tk-muted', '還沒有匯出檔。')); return; }
+  const W = Math.max(260, el.clientWidth || 300), H = 220, ml = 40, mt = 28;
+  const series = [['ai_click_share', 'AI 佔點擊', dash.colors[0]], ['ai_impr_share', 'AI 佔曝光', dash.colors[1] || dash.colors[0]]];
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', '逐月 AI 佔搜尋點擊與佔搜尋曝光的百分比');
+  const maxV = d3.max(rows, (r) => Math.max(+r.ai_click_share || 0, +r.ai_impr_share || 0)) || 1;
+  const y = d3.scaleLinear().domain([0, maxV * 1.15]).nice().range([H - 24, mt]);
+  const x = d3.scalePoint().domain(rows.map((r) => r.month)).range([ml + 10, W - 30]).padding(0.3);
+  const ticks = y.ticks(4);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W - 12)
+    .attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4)
+    .attr('text-anchor', 'end').text((t) => t + '%');
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => x(r.month)).attr('y', H - 6)
+    .attr('text-anchor', 'middle').text((r) => r.month + (r.days_missing > 0 ? '*' : ''));
+  series.forEach(([f, name, col], i) => {
+    const pts = rows.filter((r) => r[f] !== null && r[f] !== undefined);
+    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2)
+      .attr('d', d3.line().x((r) => x(r.month)).y((r) => y(+r[f])));
+    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.month)).attr('cy', (r) => y(+r[f]))
+      .attr('r', 3.5).style('fill', col);
+    svg.append('g').selectAll('text').data(pts).join('text').attr('x', (r) => x(r.month)).attr('y', (r) => y(+r[f]) - 7)
+      .attr('text-anchor', 'middle').text((r) => Number(r[f]).toFixed(1) + '%');
+    const lg = svg.append('g').attr('transform', `translate(${ml + i * 110}, 10)`);
+    lg.append('rect').attr('width', 12).attr('height', 3).attr('y', 2).style('fill', col);
+    lg.append('text').attr('x', 16).attr('y', 8).text(name);
+  });
+  svg.append('text').attr('x', W - 12).attr('y', 10).attr('text-anchor', 'end').text('* 該月有缺天');
+});
+
+// 週趨勢折線圖（加上已知事件的垂直虛線）
+dash.draw('wchart', (el) => {
+  const field = el.getAttribute('data-field');
+  const g = dash.data('weekly');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') { const t = TK.failText(g.status); if (t) el.append(TK.node('p', 'tk-muted', t)); return; }
+  const rows = TK.rows('weekly').filter((r) => r[field] !== null && r[field] !== undefined);
+  if (!rows.length) { el.append(TK.node('p', 'tk-muted', '沒有資料。')); return; }
+  const W = Math.max(260, el.clientWidth || 300), H = 220, mt = 26;
+  const name = field === 'clicks' ? '搜尋點擊' : '搜尋曝光';
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `${name}，最近 ${rows.length} 週，每點為 7 天合計；虛線為已知事件`);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => +r[field]) * 1.1 || 1]).nice().range([H - 24, mt]);
+  const yFmt = (v) => v >= 10000 ? (v / 10000).toLocaleString('zh-TW') + ' 萬' : v.toLocaleString('zh-TW');
+  const ticks = y.ticks(4);
+  const probe = svg.append('text').text(yFmt(ticks[ticks.length - 1]));
+  const ml = Math.ceil(probe.node().getComputedTextLength() || 30) + 8; probe.remove();
+  const x = d3.scalePoint().domain(rows.map((r) => r.week_start)).range([ml, W - 12]);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W - 12)
+    .attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4)
+    .attr('text-anchor', 'end').text(yFmt);
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - ml) / 60))));
+  svg.append('g').selectAll('text').data(rows.filter((r, i) => i % every === 0)).join('text')
+    .attr('x', (r) => x(r.week_start)).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => r.week_start.slice(5).replace('-', '/'));
+  // 已知事件：對到所在的那一週
+  const ge = dash.data('events');
+  const evs = ge.status === 'ok' ? TK.rows('events') : [];
+  evs.forEach((e) => {
+    const w = rows.find((r) => r.week_start <= e.date && e.date <= r.week_end);
+    if (!w) return;
+    const ex = x(w.week_start);
+    svg.append('line').attr('x1', ex).attr('x2', ex).attr('y1', 14).attr('y2', H - 24)
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    const right = ex > (ml + W) / 2;
+    svg.append('text').attr('class', 'tk-halo').attr('x', ex + (right ? -4 : 4)).attr('y', 11)
+      .attr('text-anchor', right ? 'end' : 'start').text(e.label);
+  });
+  const c = dash.colors[0];
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', c).attr('stroke-width', 2)
+    .attr('d', d3.line().x((r) => x(r.week_start)).y((r) => y(+r[field])));
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.week_start)).attr('cy', (r) => y(+r[field]))
+    .attr('r', 3).style('fill', c);
+  const last = rows[rows.length - 1];
+  svg.append('text').attr('class', 'tk-halo').attr('x', x(last.week_start)).attr('y', y(+last[field]) + 16).attr('text-anchor', 'end')
+    .text(Number(last[field]).toLocaleString('zh-TW'));
+  const tip = TK.node('div', 'tk-tip'); tip.style.display = 'none'; el.append(tip);
+  const step = rows.length > 1 ? x(rows[1].week_start) - x(rows[0].week_start) : W;
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.week_start) - step / 2).attr('y', 0)
+    .attr('width', step).attr('height', H).style('fill', 'transparent')
+    .on('pointerenter pointerdown', (ev, r) => {
+      tip.style.display = '';
+      const evt = evs.filter((e) => r.week_start <= e.date && e.date <= r.week_end).map((e) => '；事件：' + e.label).join('');
+      tip.textContent = `${r.week_start}～${r.week_end}：${name} ${Number(r[field]).toLocaleString('zh-TW')}（點閱率 ${Number(r.ctr).toFixed(2)}%）${evt}`;
+      const px = x(r.week_start) / W * el.clientWidth;
+      tip.style.left = Math.max(0, Math.min(px - 90, el.clientWidth - 230)) + 'px';
+      tip.style.top = '0px';
+    })
+    .on('pointerleave', () => { tip.style.display = 'none'; });
+});
+// 月趨勢折線圖（每月搜尋點擊；空值的月份不畫）
+dash.draw('mtchart', (el) => {
+  const field = el.getAttribute('data-field');
+  const g = dash.data('monthly');
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') { const t = TK.failText(g.status); if (t) el.append(TK.node('p', 'tk-muted', t)); return; }
+  const rows = TK.rows('monthly').filter((r) => r[field] !== null && r[field] !== undefined);
+  if (!rows.length) { el.append(TK.node('p', 'tk-muted', '沒有資料。')); return; }
+  const W = Math.max(260, el.clientWidth || 300), H = 220;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `每月搜尋點擊，共 ${rows.length} 個月`);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => +r[field]) * 1.15 || 1]).nice().range([H - 24, 14]);
+  const yFmt = (v) => v >= 10000 ? (v / 10000).toLocaleString('zh-TW') + ' 萬' : v.toLocaleString('zh-TW');
+  const ticks = y.ticks(4);
+  const probe = svg.append('text').text(yFmt(ticks[ticks.length - 1]));
+  const ml = Math.ceil(probe.node().getComputedTextLength() || 30) + 8; probe.remove();
+  const x = d3.scalePoint().domain(rows.map((r) => r.month)).range([ml + 10, W - 20]).padding(0.3);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W - 12)
+    .attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4)
+    .attr('text-anchor', 'end').text(yFmt);
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - ml) / 52))));
+  svg.append('g').selectAll('text').data(rows.filter((r, i) => i % every === 0)).join('text')
+    .attr('x', (r) => x(r.month)).attr('y', H - 6).attr('text-anchor', 'middle')
+    .text((r) => r.month.slice(2).replace('-', '/') + (r.note ? '*' : ''));
+  const c = dash.colors[0];
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', c).attr('stroke-width', 2)
+    .attr('d', d3.line().x((r) => x(r.month)).y((r) => y(+r[field])));
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.month)).attr('cy', (r) => y(+r[field]))
+    .attr('r', 3.5).style('fill', c);
+  svg.append('text').attr('x', W - 12).attr('y', 10).attr('text-anchor', 'end').text('* 該月有備註（見明細的月趨勢表）');
+  const tip = TK.node('div', 'tk-tip'); tip.style.display = 'none'; el.append(tip);
+  const step = rows.length > 1 ? x(rows[1].month) - x(rows[0].month) : W;
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.month) - step / 2).attr('y', 0)
+    .attr('width', step).attr('height', H).style('fill', 'transparent')
+    .on('pointerenter pointerdown', (ev, r) => {
+      tip.style.display = '';
+      tip.textContent = `${r.month}：搜尋點擊 ${Number(r[field]).toLocaleString('zh-TW')}（日均 ${r.daily_clicks === null || r.daily_clicks === undefined ? '—' : Number(r.daily_clicks).toLocaleString('zh-TW')}）`;
+      const px = x(r.month) / W * el.clientWidth;
+      tip.style.left = Math.max(0, Math.min(px - 90, el.clientWidth - 230)) + 'px';
+      tip.style.top = '0px';
+    })
+    .on('pointerleave', () => { tip.style.display = 'none'; });
+});
+// 每月折線圖（GA4 工作階段、商家檔案曝光共用；資料集、欄位、名稱、日均欄位都由元素屬性決定；空值的月份不畫）
+dash.draw('gmchart', (el) => {
+  const id = el.getAttribute('data-source'), field = el.getAttribute('data-field');
+  const name = el.getAttribute('data-name') || field, dfield = el.getAttribute('data-daily');
+  const g = dash.data(id);
+  TK.settle(el, g.status);
+  el.replaceChildren();
+  if (g.status !== 'ok') { const t = TK.failText(g.status); if (t) el.append(TK.node('p', 'tk-muted', t)); return; }
+  const rows = TK.rows(id).filter((r) => r[field] !== null && r[field] !== undefined);
+  if (!rows.length) { el.append(TK.node('p', 'tk-muted', '沒有資料。')); return; }
+  const W = Math.max(260, el.clientWidth || 300), H = 220;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `每月${name}，共 ${rows.length} 個月`);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => +r[field]) * 1.15 || 1]).nice().range([H - 24, 14]);
+  const yFmt = (v) => v >= 10000 ? (v / 10000).toLocaleString('zh-TW') + ' 萬' : v.toLocaleString('zh-TW');
+  const ticks = y.ticks(4);
+  const probe = svg.append('text').text(yFmt(ticks[ticks.length - 1]));
+  const ml = Math.ceil(probe.node().getComputedTextLength() || 30) + 8; probe.remove();
+  const x = d3.scalePoint().domain(rows.map((r) => r.month)).range([ml + 10, W - 20]).padding(0.3);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W - 12)
+    .attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4)
+    .attr('text-anchor', 'end').text(yFmt);
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - ml) / 52))));
+  svg.append('g').selectAll('text').data(rows.filter((r, i) => i % every === 0)).join('text')
+    .attr('x', (r) => x(r.month)).attr('y', H - 6).attr('text-anchor', 'middle')
+    .text((r) => r.month.slice(2).replace('-', '/') + (r.note ? '*' : ''));
+  const c = dash.colors[0];
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', c).attr('stroke-width', 2)
+    .attr('d', d3.line().x((r) => x(r.month)).y((r) => y(+r[field])));
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.month)).attr('cy', (r) => y(+r[field]))
+    .attr('r', 3.5).style('fill', c);
+  svg.append('text').attr('x', W - 12).attr('y', 10).attr('text-anchor', 'end').text('* 該月有備註（見下表）');
+  const tip = TK.node('div', 'tk-tip'); tip.style.display = 'none'; el.append(tip);
+  const step = rows.length > 1 ? x(rows[1].month) - x(rows[0].month) : W;
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.month) - step / 2).attr('y', 0)
+    .attr('width', step).attr('height', H).style('fill', 'transparent')
+    .on('pointerenter pointerdown', (ev, r) => {
+      tip.style.display = '';
+      const dv = dfield ? r[dfield] : null;
+      tip.textContent = `${r.month}：${name} ${Number(r[field]).toLocaleString('zh-TW')}` +
+        (dfield ? `（日均 ${dv === null || dv === undefined ? '—' : Number(dv).toLocaleString('zh-TW')}）` : '');
+      const px = x(r.month) / W * el.clientWidth;
+      tip.style.left = Math.max(0, Math.min(px - 90, el.clientWidth - 230)) + 'px';
+      tip.style.top = '0px';
+    })
+    .on('pointerleave', () => { tip.style.display = 'none'; });
+});
+</script>
